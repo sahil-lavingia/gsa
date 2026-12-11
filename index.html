@@ -57,6 +57,7 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
 .shots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:36px;margin-top:44px}
 .shots.three{--n:3;max-width:900px}
 .shots.four{--n:4}
+.shots.two{--n:2;max-width:590px}
 .shot img{width:100%;border-radius:11.5% / 5.3%;box-shadow:0 1px 2px rgba(20,33,61,.28),0 22px 46px rgba(20,33,61,.24)}
 .shot.light img{box-shadow:0 0 0 1px rgba(20,33,61,.14),0 22px 46px rgba(20,33,61,.20)}
 .shot figcaption{margin-top:20px;font-size:15.5px;line-height:1.48;color:var(--muted)}
@@ -129,7 +130,7 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
     <h2>Cards in a pocket, records on a sheet</h2>
     <p class="lead">Three screens carry most of the app.</p>
     <div class="shots three">
-      <figure class="shot"><img src="assets/screens/main.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Wallet screen with a Verified person card and four tucked cards: passport, driver’s license, Parent of Sam Rivera and Veteran."><figcaption><b>Wallet</b>Your verified identity sits on top. A passport, a license, a relationship and a status tuck into the pocket below.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/main.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Wallet screen with a Verified person card and four tucked cards: passport, driver’s license, Family with two children, and Veteran."><figcaption><b>Wallet</b>Your verified identity sits on top. A passport, a license, one Family card and a status tuck into the pocket below.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/consent.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Share request screen: a tax preparer app asks for four records, each with its own switch, above Approve and Decline buttons."><figcaption><b>Share request</b>An app asks for named records. You switch each one on or off, see when access ends, then approve or decline.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/activity.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Activity screen listing two active shares and three past ones, each with who asked, what for and when it ends."><figcaption><b>Activity</b>What you shared, with whom and until when. Ending access starts here.</figcaption></figure>
     </div>
@@ -139,12 +140,23 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
 <section class="sec">
   <div class="wrap">
     <h2>A parent adds a child</h2>
-    <p class="lead">Children cannot prove who they are with documents, so a verified parent vouches for them. The link becomes a card of its own.</p>
+    <p class="lead">Children cannot prove who they are with documents, so a verified parent vouches for them. However many children you add, the wallet keeps one Family card.</p>
     <div class="shots four">
       <figure class="shot"><img src="assets/screens/addrelationship.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Add a relationship screen with four choices; My child is selected."><figcaption><b><span class="n">1</span><span>Choose the relationship</span></b>A child, a spouse, a parent you care for, or someone you represent.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/childdetails.webp" width="780" height="1688" loading="lazy" decoding="async" alt="About your child screen with name, date of birth and the last four digits of a Social Security number, or a passport tap."><figcaption><b><span class="n">2</span><span>Say who they are</span></b>Their name, birth date and the last four digits of their Social Security number, or a tap of their passport.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/checking.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Records check screen: Social Security and IRS match, the State Department has no record, and two of three sources agree."><figcaption><b><span class="n">3</span><span>Agencies answer yes or no</span></b>Social Security, IRS and the State Department each say whether their records agree. Two of three is enough.</figcaption></figure>
-      <figure class="shot"><img src="assets/screens/issued.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Added to your wallet screen showing a red Parent of Sam Rivera card and what happens at ages 13 and 18."><figcaption><b><span class="n">4</span><span>The card arrives</span></b>It says what changes when the child turns 13, and that it ends at 18.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/issued.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Mia is in your wallet screen: a red Family card naming Sam and Mia, and Mia’s Social Security card and Trump Account below it."><figcaption><b><span class="n">4</span><span>The child joins Family</span></b>No new card for the child. Their own cards arrive instead, and move to their wallet at 18.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>A child’s own cards, held by you</h2>
+    <p class="lead">A child is not a card in your wallet. What you hold are their cards, such as a Social Security card and a Trump Account, grouped under each child. Claiming a Trump Account means proving who you are and that you may manage it for the child. Here the wallet answers both.</p>
+    <div class="shots two">
+      <figure class="shot"><img src="assets/screens/family.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Family screen listing Sam and Mia, each with a Social Security card and a Trump Account; Mia’s account shows Claim."><figcaption><b>One Family card, every child</b>Two children or five, the wallet shows one card. Open it to see each child’s cards.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/trumpclaim.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Claim Mia’s account screen: Trump Accounts asks for your identity, your authority for Mia and her Social Security number, each with a switch."><figcaption><b>Claim a Trump Account</b>Treasury asks, you approve, and each answer comes from the agency that holds the record.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -183,6 +195,7 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
       <li>How often a code renews, how long a check stays valid and how many agencies must agree are placeholders for policy that does not exist.</li>
       <li>Showing a photo assumes Login.gov may keep and display the one from your identity check.</li>
       <li>The ages at which a child’s account changes are illustrative.</li>
+      <li>Trump Accounts appear as an example of an agency asking. Treasury has not adopted this, and today the program has its own app and sign-in.</li>
       <li>Whether each agency can answer these questions, and under what authority, is not settled here.</li>
     </ul>
   </div>
