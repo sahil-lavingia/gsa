@@ -2,6 +2,13 @@
 
 This repo is a single static page (`index.html`) with its images, textures and fonts under `assets/`. It is a personal design concept, not an official Login.gov or GSA product. Keep the "Concept, sample data" mark on every screen image.
 
+## The Expo prototype
+
+- `expo/` is the app (Expo Router, routes in `expo/src/app/`). `prototype/` is its web build, committed so GitHub Pages serves it at `/gsa/prototype/`.
+- After changing anything in `expo/`, run `npm run typecheck` and `npm run export:web` there, and commit the new `prototype/` with it.
+- The app keeps the "Concept, sample data" mark on every screen. Do not add fields that ask for real personal details such as a Social Security number, a password or a sign-in code.
+- Use only sample names and records.
+
 ## Pull requests
 
 Any PR that changes how a screen or the page looks puts before and after screenshots in the PR description itself, not only in the diff.
