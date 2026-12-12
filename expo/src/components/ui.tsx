@@ -1,15 +1,16 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { router, usePathname } from 'expo-router';
+// Still building blocks: text, icons, the seal, sheets and rows. Anything that moves lives in motion.tsx and friends.
 import type { ReactNode } from 'react';
-import { ImageBackground, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 
-import { C, CARD_STACK, onDenim, type } from '../theme';
+import type { Haptic, Sfx } from '../feel';
+import { C, onDenim, type } from '../theme';
+import { Tap } from './motion';
 
-const DENIM = require('../../assets/tex/denim.jpg');
-const STEEL = require('../../assets/tex/steel.jpg');
+/** Text that follows the phone's text size setting, up to a point where the cards still hold together. */
+export function Txt(props: TextProps) {
+  return <Text maxFontSizeMultiplier={1.3} {...props} />;
+}
 
 // ---------------------------------------------------------------- icons
 const ICONS = {
@@ -30,6 +31,11 @@ const ICONS = {
   building: '<path d="M4 20h16M6 20V9l6-4 6 4v11M10 20v-6h4v6"/>',
   person: '<circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5"/>',
   qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',
+  plane: '<path d="M12 3c.8 0 1.4.7 1.4 1.6V9l7 4.2v1.9l-7-2v4.2l2.1 1.6V20L12 19.2 8.5 20v-1.1l2.1-1.6v-4.2l-7 2v-1.9l7-4.2V4.6C10.6 3.7 11.2 3 12 3z"/>',
+  id: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.5 16c.4-1.6 1.5-2.4 3-2.4s2.6.8 3 2.4M14.5 10h3.5M14.5 13.5h3.5"/>',
+  sound: '<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  haptic: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6M2 10.5v3M22 10.5v3"/>',
+  replay: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4"/>',
 } as const;
 export type IconName = keyof typeof ICONS;
 
@@ -57,171 +63,46 @@ export function Seal({ size = 50, fill = C.blue, check = '#FFFFFF' }: { size?: n
   );
 }
 
-// ---------------------------------------------------------------- glass
-const LIQUID = Platform.OS === 'ios' && isLiquidGlassAvailable();
-
-/** A clear glass surface. Uses real Liquid Glass where the system has it, and a drawn version elsewhere. */
-export function Glass({ radius, tint, style, children }: { radius: number; tint?: boolean; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
-  if (LIQUID) {
-    return (
-      <GlassView glassEffectStyle="clear" colorScheme="dark" isInteractive tintColor={tint ? 'rgba(20,104,196,0.92)' : undefined} style={[{ borderRadius: radius, overflow: 'hidden' }, style]}>
-        {children}
-      </GlassView>
-    );
-  }
-  const colors = tint ? (['rgba(31,116,209,0.96)', 'rgba(10,88,170,0.96)'] as const) : (['rgba(188,208,250,0.30)', 'rgba(150,174,226,0.15)'] as const);
-  return (
-    <View style={[{ borderRadius: radius }, styles.glassShadow, style]}>
-      <LinearGradient colors={colors} style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: 'rgba(255,255,255,0.30)' }]} />
-      {children}
-    </View>
-  );
-}
-
-export function Button({ label, onPress, primary, icon, style }: { label: string; onPress?: () => void; primary?: boolean; icon?: IconName; style?: StyleProp<ViewStyle> }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ opacity: pressed ? 0.82 : 1 }, style]}>
-      <Glass radius={primary ? 27 : 25} tint={primary} style={{ height: primary ? 54 : 50, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
-        {icon ? <Icon name={icon} size={18} sw={2.4} color="#FFFFFF" /> : null}
-        <Text style={[type(primary ? 17 : 16, 22, 600, '#FFFFFF'), onDenim]}>{label}</Text>
-      </Glass>
-    </Pressable>
-  );
-}
-
-function NavButton({ kind }: { kind: 'back' | 'close' }) {
-  const go = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={kind === 'back' ? 'Back' : 'Close'} onPress={go} hitSlop={6}>
-      <Glass radius={22} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={kind} size={20} sw={2.3} color="#FFFFFF" />
-      </Glass>
-    </Pressable>
-  );
-}
-
-// ---------------------------------------------------------------- screen frame
-function Stitch() {
-  return (
-    <Svg width="100%" height={20} accessibilityElementsHidden>
-      <Path d="M0 10.9H2000" stroke="rgba(3,10,30,0.40)" strokeWidth={2} strokeDasharray="6 4.5" strokeLinecap="round" />
-      <Path d="M0 10H2000" stroke="#D1AC6A" strokeOpacity={0.7} strokeWidth={1.7} strokeDasharray="6 4.5" strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-function CardTops() {
-  return (
-    <View style={{ height: CARD_STACK.length * 6 + 8, marginHorizontal: 20 }} accessibilityElementsHidden>
-      {CARD_STACK.map((c, i) => (
-        <View key={c} style={{ position: 'absolute', left: 0, right: 0, top: i * 6, height: 40, backgroundColor: c, borderTopLeftRadius: 14, borderTopRightRadius: 14, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }} />
-      ))}
-    </View>
-  );
-}
-
-const TABS = [
-  { name: 'Wallet', href: '/', icon: 'wallet' },
-  { name: 'Share', href: '/share', icon: 'share' },
-  { name: 'Activity', href: '/activity', icon: 'activity' },
-] as const;
-
-function TabBar() {
-  const path = usePathname();
-  return (
-    <Glass radius={31} style={{ height: 62, flexDirection: 'row', padding: 4, gap: 2 }}>
-      {TABS.map((t) => {
-        const on = path === t.href;
-        return (
-          <Pressable key={t.name} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => router.replace(t.href)} style={[{ flex: 1, borderRadius: 27, alignItems: 'center', justifyContent: 'center', gap: 2 }, on && { backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' }]}>
-            <Icon name={t.icon} color={on ? '#FFFFFF' : 'rgba(255,255,255,0.9)'} />
-            <Text style={[type(11, 14, on ? 600 : 500, on ? '#FFFFFF' : 'rgba(255,255,255,0.9)'), onDenim]}>{t.name}</Text>
-          </Pressable>
-        );
-      })}
-    </Glass>
-  );
-}
-
-type ScreenProps = {
-  title: string;
-  /** Left control in the top bar. Root tabs have none. */
-  nav?: 'back' | 'close';
-  /** Shows the steel base and the tab bar. */
-  tabs?: boolean;
-  /** Small line above the pocket buttons. */
-  lead?: string;
-  /** Buttons that sit inside the denim pocket. */
-  actions?: ReactNode;
-  children: ReactNode;
-};
-
-/** The denim wallet interior every screen sits in: content above, the stitched pocket below. */
-export function Screen({ title, nav, tabs, lead, actions, children }: ScreenProps) {
-  const insets = useSafeAreaInsets();
-  const top = Math.max(insets.top, 10);
-  const bottom = Math.max(insets.bottom, 14);
-  return (
-    <View style={styles.stage}>
-      <ImageBackground source={DENIM} resizeMode="repeat" style={styles.phone}>
-        <LinearGradient colors={['rgba(5,12,34,0.42)', 'rgba(5,12,34,0.54)']} style={StyleSheet.absoluteFill} />
-        <View style={{ paddingTop: top, alignItems: 'center' }}>
-          <View style={styles.pill}>
-            <Text style={type(11.5, 16, 600, '#FFFFFF')}>Concept, sample data</Text>
-          </View>
-        </View>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
-          <View style={{ height: 52, paddingHorizontal: 20, justifyContent: 'center' }}>{nav ? <NavButton kind={nav} /> : null}</View>
-          <Text accessibilityRole="header" style={[type(34, 40, 800, '#FFFFFF'), onDenim, { letterSpacing: -0.8, marginHorizontal: 20 }]}>
-            {title}
-          </Text>
-          {children}
-        </ScrollView>
-        {lead ? <Text style={[type(13, 18, 400, C.soft), onDenim, { textAlign: 'center', marginHorizontal: 36, marginBottom: 12 }]}>{lead}</Text> : null}
-        <CardTops />
-        <ImageBackground source={DENIM} resizeMode="repeat" style={[styles.pocket, { marginTop: -10, paddingBottom: tabs ? 12 : bottom + 6 }]}>
-          <LinearGradient colors={['rgba(120,160,240,0.16)', 'rgba(5,12,34,0.20)']} style={StyleSheet.absoluteFill} />
-          <Stitch />
-          {actions ? <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 10 }}>{actions}</View> : null}
-        </ImageBackground>
-        {tabs ? (
-          <ImageBackground source={STEEL} resizeMode="repeat" style={[styles.steel, { paddingBottom: bottom }]}>
-            <LinearGradient colors={['rgba(255,255,255,0.10)', 'rgba(3,10,30,0.20)']} style={StyleSheet.absoluteFill} />
-            <TabBar />
-          </ImageBackground>
-        ) : null}
-      </ImageBackground>
-    </View>
-  );
-}
-
-// ---------------------------------------------------------------- content pieces
+// ---------------------------------------------------------------- text on denim
 export function Intro({ children }: { children: ReactNode }) {
-  return <Text style={[type(15.5, 21, 400, '#E4EBF8'), onDenim, { marginHorizontal: 24, marginTop: 8 }]}>{children}</Text>;
+  return <Txt style={[type(15.5, 21, 400, '#E4EBF8'), onDenim, { marginHorizontal: 24, marginTop: 8 }]}>{children}</Txt>;
 }
 
 export function Heading({ children, right, mt = 18 }: { children: string; right?: ReactNode; mt?: number }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 24, marginTop: mt, marginBottom: 7 }}>
-      <Text accessibilityRole="header" style={[type(12, 16, 600, C.soft), onDenim, { letterSpacing: 1.1, textTransform: 'uppercase' }]}>
+      <Txt accessibilityRole="header" style={[type(12, 16, 600, C.soft), onDenim, { letterSpacing: 1.1, textTransform: 'uppercase' }]}>
         {children}
-      </Text>
+      </Txt>
       {right}
     </View>
   );
 }
 
 export function Note({ children }: { children: ReactNode }) {
-  return <Text style={[type(13.5, 19, 400, C.soft), onDenim, { marginHorizontal: 24, marginTop: 12 }]}>{children}</Text>;
+  return <Txt style={[type(13.5, 19, 400, C.soft), onDenim, { marginHorizontal: 24, marginTop: 12 }]}>{children}</Txt>;
 }
 
-/** White sheet that holds records and choices. */
-export function Sheet({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.sheet, style]}>{children}</View>;
+// ---------------------------------------------------------------- sheets and rows
+/** White sheet that holds records and choices. The shadow sits on the outside so the inside can clip to the corners. */
+export function Sheet({ children, style, mt = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; mt?: number }) {
+  return (
+    <View style={[styles.sheet, { marginTop: mt }]}>
+      <View style={[styles.sheetInner, style]}>{children}</View>
+    </View>
+  );
 }
 
 export function Tile({ children, size = 40 }: { children: ReactNode; size?: number }) {
   return <View style={{ width: size, height: size, borderRadius: size / 4, backgroundColor: '#E8EDF5', borderWidth: 1, borderColor: 'rgba(20,33,61,0.07)', alignItems: 'center', justifyContent: 'center' }}>{children}</View>;
+}
+
+export function IconTile({ name, size = 40 }: { name: IconName; size?: number }) {
+  return (
+    <Tile size={size}>
+      <Icon name={name} size={size * 0.55} color="#1B3A6B" />
+    </Tile>
+  );
 }
 
 /** A small card shape, used to show a card that lives inside another. */
@@ -233,16 +114,26 @@ export function MiniCard({ icon, bg, fg = '#FFFFFF' }: { icon: IconName; bg: str
   );
 }
 
-type RowProps = { left?: ReactNode; title: string; sub?: string; right?: ReactNode; first?: boolean; onPress?: () => void; minHeight?: number };
+type RowProps = {
+  left?: ReactNode;
+  title: string;
+  sub?: string;
+  right?: ReactNode;
+  first?: boolean;
+  onPress?: () => void;
+  minHeight?: number;
+  sound?: Sfx | null;
+  hap?: Haptic | null;
+};
 
-export function Row({ left, title, sub, right, first, onPress, minHeight = 64 }: RowProps) {
+export function Row({ left, title, sub, right, first, onPress, minHeight = 64, sound, hap }: RowProps) {
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 16 }}>
       {left}
       <View style={{ flex: 1, minHeight, paddingVertical: 10, paddingRight: 16, borderTopWidth: first ? 0 : 1, borderColor: C.hair, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1, gap: 1 }}>
-          <Text style={type(16, 21, 600)}>{title}</Text>
-          {sub ? <Text style={type(13.5, 18, 400, C.ink2)}>{sub}</Text> : null}
+          <Txt style={type(16, 21, 600)}>{title}</Txt>
+          {sub ? <Txt style={type(13.5, 18, 400, C.ink2)}>{sub}</Txt> : null}
         </View>
         {right}
       </View>
@@ -250,107 +141,19 @@ export function Row({ left, title, sub, right, first, onPress, minHeight = 64 }:
   );
   if (!onPress) return body;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+    <Tap accessibilityRole="button" accessibilityLabel={sub ? `${title}. ${sub}` : title} onPress={onPress} scale={1} highlight="rgba(20,33,61,0.07)" sound={sound} hap={hap}>
       {body}
-    </Pressable>
+    </Tap>
   );
 }
 
 export function Status({ children, color = C.green }: { children: string; color?: string }) {
-  return <Text style={type(13.5, 18, 600, color)}>{children}</Text>;
+  return <Txt style={type(13.5, 18, 600, color)}>{children}</Txt>;
 }
 
-export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} hitSlop={8} style={{ width: 54, height: 30, borderRadius: 15, backgroundColor: value ? C.blue : '#C9CED8', padding: 2, alignItems: value ? 'flex-end' : 'flex-start' }}>
-      <View style={{ width: 32, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF' }} />
-    </Pressable>
-  );
-}
-
-export function Radio({ on }: { on: boolean }) {
-  return on ? (
-    <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name="check" size={15} sw={3} color="#FFFFFF" />
-    </View>
-  ) : (
-    <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: '#C3C9D4' }} />
-  );
-}
-
-// ---------------------------------------------------------------- cards
-function Field({ label, value, labelColor, valueColor }: { label: string; value: string; labelColor: string; valueColor: string }) {
-  return (
-    <View style={{ flex: 1, gap: 3 }}>
-      <Text style={[type(10, 13, 700, labelColor), { letterSpacing: 1.1, textTransform: 'uppercase' }]}>{label}</Text>
-      <Text style={type(15, 19, 600, valueColor)}>{value}</Text>
-    </View>
-  );
-}
-
-type CardProps = {
-  bg: string;
-  ink?: boolean;
-  title: string;
-  label: string;
-  value: string;
-  fields: [string, string][];
-  labelColor: string;
-  stripe?: boolean;
-};
-
-/** A credential shown at full size. */
-export function FullCard({ bg, ink, title, label, value, fields, labelColor, stripe }: CardProps) {
-  const text = ink ? C.ink : '#FFFFFF';
-  return (
-    <View style={[styles.card, { backgroundColor: bg, height: 220, marginHorizontal: 20, marginTop: 14 }]}>
-      <LinearGradient colors={ink ? ['rgba(255,255,255,0)', 'rgba(22,46,81,0.05)'] : ['rgba(255,255,255,0.15)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 0.9 }} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
-      <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 15, paddingBottom: stripe ? 22 : 16 }}>
-        <Text style={type(15, 20, 600, text)}>{title}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 26 }}>
-          <View style={{ gap: 3, flex: 1 }}>
-            <Text style={[type(10, 13, 700, labelColor), { letterSpacing: 1.1, textTransform: 'uppercase' }]}>{label}</Text>
-            <Text style={[type(27, 32, 700, ink ? '#162E51' : '#FFFFFF'), { letterSpacing: -0.5 }]}>{value}</Text>
-          </View>
-          <Seal fill={ink ? C.blue : '#FFFFFF'} check={ink ? '#FFFFFF' : bg} />
-        </View>
-        <View style={{ marginTop: 'auto', flexDirection: 'row', gap: 10 }}>
-          {fields.map(([l, v]) => (
-            <Field key={l} label={l} value={v} labelColor={labelColor} valueColor={text} />
-          ))}
-        </View>
-      </View>
-      {stripe ? (
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 9, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, overflow: 'hidden' }}>
-          <View style={{ height: 2, backgroundColor: '#D83933' }} />
-          <View style={{ height: 2, backgroundColor: '#FDFDFB' }} />
-          <View style={{ height: 5, backgroundColor: '#162E51' }} />
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-/** The top edge of a card tucked behind others in the wallet. */
-export function PeekCard({ top, bg, title, issuer, titleColor, issuerColor, onPress }: { top: number; bg: string; title: string; issuer: string; titleColor: string; issuerColor: string; onPress?: () => void }) {
-  return (
-    <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={[styles.card, { position: 'absolute', left: 0, right: 0, top, height: 220, backgroundColor: bg }]}>
-      <LinearGradient colors={['rgba(255,255,255,0.15)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 0.9 }} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingVertical: 13, paddingHorizontal: 18 }}>
-        <Text style={type(15, 20, 600, titleColor)}>{title}</Text>
-        <Text style={type(12, 20, 500, issuerColor)}>{issuer}</Text>
-      </View>
-    </Pressable>
-  );
-}
+export const chevron = <Icon name="next" size={18} sw={2.2} color="#A7AFBD" />;
 
 const styles = StyleSheet.create({
-  stage: { flex: 1, backgroundColor: '#060B1A', alignItems: 'center' },
-  phone: { flex: 1, width: '100%', maxWidth: 430, backgroundColor: C.denim, overflow: 'hidden' },
-  pill: { height: 26, paddingHorizontal: 13, borderRadius: 13, backgroundColor: 'rgba(6,11,26,0.78)', justifyContent: 'center' },
-  pocket: { backgroundColor: C.pocket, borderTopWidth: 1, borderColor: 'rgba(190,212,255,0.26)' },
-  steel: { backgroundColor: '#424C63', paddingTop: 16, paddingHorizontal: 20, borderTopWidth: 1, borderColor: 'rgba(214,226,250,0.30)' },
-  sheet: { backgroundColor: '#FFFFFF', borderRadius: 18, marginHorizontal: 20, shadowColor: '#030A1E', shadowOpacity: 0.4, shadowRadius: 13, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
-  card: { borderRadius: 16, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.3)', shadowColor: '#030A1E', shadowOpacity: 0.42, shadowRadius: 11, shadowOffset: { width: 0, height: 8 }, elevation: 5 },
-  glassShadow: { shadowColor: '#030A1E', shadowOpacity: 0.3, shadowRadius: 11, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
+  sheet: { borderRadius: 18, marginHorizontal: 20, backgroundColor: '#FFFFFF', shadowColor: '#030A1E', shadowOpacity: 0.4, shadowRadius: 13, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
+  sheetInner: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#FFFFFF' },
 });
