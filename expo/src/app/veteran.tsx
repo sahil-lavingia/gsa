@@ -14,7 +14,7 @@ export default function Veteran() {
       lead="Prove it to anyone without handing over a card."
       actions={
         <>
-          <Button primary label="Show a code" onPress={() => router.push({ pathname: '/present', params: { photo: photo ? '1' : '0', name: name ? '1' : '0' } })} />
+          <Button primary label="Show a code" onPress={() => router.push({ pathname: '/present', params: { what: 'Veteran status', photo: photo ? '1' : '0', name: name ? '1' : '0' } })} />
           <Button label="Let someone act for you at VA" onPress={() => router.push('/delegates')} />
         </>
       }>

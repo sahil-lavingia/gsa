@@ -38,7 +38,7 @@ function Placeholder({ seed, size = 216 }: { seed: number; size?: number }) {
 }
 
 export default function Present() {
-  const { photo, name } = useLocalSearchParams<{ photo?: string; name?: string }>();
+  const { what = 'Veteran status', photo, name, agency } = useLocalSearchParams<{ what?: string; photo?: string; name?: string; agency?: string }>();
   const [left, setLeft] = useState(58);
   const [seed, setSeed] = useState(20261211);
   useEffect(() => {
@@ -51,7 +51,7 @@ export default function Present() {
     }, 1000);
     return () => clearInterval(t);
   }, []);
-  const shown = ['Status', photo !== '0' ? 'photo' : null, name === '1' ? 'name' : null].filter(Boolean).join(', ');
+  const shown = ['Status', agency === '1' ? 'agency' : null, photo !== '0' ? 'photo' : null, name === '1' ? 'name' : null].filter(Boolean).join(', ');
   return (
     <Screen title="Show this code" nav="back" lead="Each showing is logged in Activity." actions={<Button primary label="Done" onPress={() => router.back()} />}>
       <Intro>Any phone camera can scan it.</Intro>
@@ -59,7 +59,7 @@ export default function Present() {
         <Placeholder seed={seed} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }}>
           <Seal size={22} fill={C.green} />
-          <Text style={type(17, 22, 600)}>Veteran status</Text>
+          <Text style={type(17, 22, 600)}>{what}</Text>
         </View>
         <Text style={[type(13.5, 18, 400, C.ink2), { marginTop: 2 }]}>
           {shown} only · new code in 0:{String(left).padStart(2, '0')}

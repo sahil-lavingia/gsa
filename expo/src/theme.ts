@@ -13,6 +13,7 @@ export const C = {
   cardWhite: '#FDFDFB',
   cardGreen: '#3B5A45',
   cardPlum: '#4B3A6B',
+  cardTeal: '#1F5560',
   ssa: '#DDE7F3',
   gold: '#8C6A22',
   denim: '#283D6C',
@@ -41,4 +42,4 @@ export const onDenim = {
   textShadowRadius: 1,
 } as const;
 
-export const CARD_STACK = [C.navy, C.silver, C.cardRed, C.cardGreen, C.cardWhite];
+export const CARD_STACK = [C.navy, C.silver, C.cardRed, C.cardGreen, C.cardTeal, C.cardWhite];

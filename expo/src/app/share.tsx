@@ -16,7 +16,8 @@ export default function Share() {
     <Screen title="Share" tabs>
       <Intro>Prove something in person, let someone act for you, or answer an agency that asks.</Intro>
       <Sheet style={{ marginTop: 16 }}>
-        <Row first minHeight={72} left={tile('qr')} title="Show a code" sub="Prove a status face to face." right={next} onPress={() => router.push('/veteran')} />
+        <Row first minHeight={72} left={tile('qr')} title="Show a code" sub="Veteran status, face to face." right={next} onPress={() => router.push('/veteran')} />
+        <Row minHeight={72} left={tile('building')} title="Show your federal ID" sub="Prove you work for an agency." right={next} onPress={() => router.push('/employee')} />
         <Row minHeight={72} left={tile('person')} title="Let someone act for you" sub="A spouse, a child or a caregiver." right={next} onPress={() => router.push('/delegates')} />
         {claimed ? (
           <Row minHeight={72} left={tile('bank')} title="No open requests" sub="Agencies that ask will appear here." />
