@@ -1,24 +1,49 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { View } from 'react-native';
+
 import { FullCard } from '../components/cards';
 import { Button } from '../components/glass';
+import { Flash } from '../components/motion';
 import { Screen } from '../components/screen';
 import { Heading, Row, Sheet, Status } from '../components/ui';
-import { showToast, usePersona } from '../store';
+import { confirmMove, usePersona, useWallet } from '../store';
 import { C } from '../theme';
 
 /**
  * What stands behind the Verified person card. An ID goes out of date when someone moves or changes their name.
  * Here the name and address printed on the ID sit beside the ones that are true today, each with its source,
  * so a check can ask for the one it needs and nobody has to type an old address to pass.
+ *
+ * A new address is not current until a letter sent there confirms it. The letter would carry a code. The
+ * prototype does not ask for one: a button stands in for it.
  */
 export default function Person() {
   const person = usePersona();
-  const { oldName, idAddress, currentAddress } = person.identity;
+  const { current: home, pending } = useWallet().address;
+  const { oldName, idAddress } = person.identity;
+  // An address row that changed while another screen was on top glows when this one comes back.
+  const seen = useRef(`${home}|${pending}`);
+  const [fresh, setFresh] = useState<'current' | 'pending' | null>(null);
+  const [was] = useState(home);
+  // On a short screen the address rows start below the fold, so a change there is scrolled into view.
+  const [reveal, setReveal] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      const now = `${home}|${pending}`;
+      if (now === seen.current) return;
+      seen.current = now;
+      setFresh(pending ? 'pending' : 'current');
+      setReveal((n) => n + 1);
+    }, [home, pending]),
+  );
   return (
     <Screen
       title="Verified person"
       nav="back"
-      lead="No more typing an old address to pass a check."
-      actions={<Button label="Change your current address" onPress={() => showToast('Typing an address is not part of this prototype yet')} />}
+      reveal={reveal}
+      lead={pending ? 'A real letter carries a code. Here a tap stands in.' : 'No more typing an old address to pass a check.'}
+      actions={pending ? <Button primary label="Confirm with the letter" onPress={confirmMove} sound="success" hap="success" /> : <Button label="Change your current address" onPress={() => router.push('/address')} />}
       card={<FullCard arrive="rise" bg={C.cardWhite} ink stripe title="Verified person" label="Name" value={person.name} labelColor={C.ink2} fields={[['Assurance', 'IAL2'], ['Issued by', 'GSA'], ['Valid thru', '12 / 2031']]} />}>
       <Heading mt={16}>Name</Heading>
       <Sheet>
@@ -27,7 +52,16 @@ export default function Person() {
       </Sheet>
       <Heading mt={14}>Address</Heading>
       <Sheet>
-        <Row first minHeight={58} title={currentAddress} sub="You added it · confirmed by mail" right={<Status>Current</Status>} />
+        <View>
+          <Flash key={home} on={fresh === 'current' && home !== was} color="rgba(26,127,71,0.16)" />
+          <Row first minHeight={58} title={home} sub="You added it · confirmed by mail" right={<Status>Current</Status>} />
+        </View>
+        {pending ? (
+          <View>
+            <Flash key={pending} on={fresh === 'pending'} />
+            <Row minHeight={58} title={pending} sub="Letter sent today · not confirmed yet" right={<Status color={C.blue}>Pending</Status>} />
+          </View>
+        ) : null}
         <Row minHeight={58} title={idAddress} sub="On your driver’s license" right={<Status color={C.ink2}>On ID</Status>} />
       </Sheet>
     </Screen>

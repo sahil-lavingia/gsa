@@ -7,7 +7,7 @@ import { Button } from '../components/glass';
 import { Screen } from '../components/screen';
 import { Heading, Row, Sheet, Status } from '../components/ui';
 import { CARDS } from '../data';
-import { usePersona } from '../store';
+import { show, usePersona } from '../store';
 
 /** A digital take on the PIV card: proof that you work for an agency, shown without handing a card over. */
 export default function Employee() {
@@ -18,6 +18,14 @@ export default function Employee() {
   const [photo, setPhoto] = useState(true);
   const [name, setName] = useState(false);
   const shown = ['Status', agency ? 'agency' : null, photo ? 'photo' : null, name ? 'name' : null].filter(Boolean).join(', ');
+  const code = () => {
+    const facts: [string, string][] = [['Federal employee', 'Yes']];
+    if (agency) facts.push(['Agency', 'Internal Revenue Service']);
+    if (name) facts.push(['Name', person.name]);
+    // With the agency switched off, the checker is not told which agency vouched either.
+    show({ what: 'Federal employee', shown, by: agency ? 'the Internal Revenue Service' : 'a federal agency', photo, facts, kept: [agency ? null : 'agency', name ? null : 'name', 'job title'].filter(Boolean).join(', ') });
+    router.push('/present');
+  };
   return (
     <Screen
       title="Federal employee"
@@ -25,7 +33,7 @@ export default function Employee() {
       nav="back"
       backSound="cardIn"
       lead="It proves you work there. It does not open doors or sign you in to agency systems."
-      actions={<Button primary label="Show a code" onPress={() => router.push({ pathname: '/present', params: { what: 'Federal employee', shown } })} />}>
+      actions={<Button primary label="Show a code" onPress={code} />}>
       <Heading mt={20}>They will see</Heading>
       <Sheet>
         <Row first minHeight={58} title="Federal employee" sub="Checked with your agency today" right={<Status>Yes</Status>} />

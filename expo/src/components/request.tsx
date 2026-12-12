@@ -12,61 +12,80 @@ import { Button } from './glass';
 import { Screen } from './screen';
 import { IconTile, Sheet, Txt, type IconName } from './ui';
 
+export type RequestItem = {
+  title: string;
+  sub: string;
+  /** The request still goes through without it. */
+  optional?: boolean;
+  /** It starts switched off. */
+  off?: boolean;
+  /** A short name for the log. */
+  short?: string;
+};
+
 type RequestProps = {
   title: string;
   icon: IconName;
   /** Who is asking, and for what. */
   who: string;
   ask: string;
-  items: { title: string; sub: string }[];
+  items: RequestItem[];
   foot: [label: string, value: string][];
   lead: string;
-  /** Shown when something is switched off, to say why Approve will not go. */
+  /** Shown when something that is needed is switched off, to say why Approve will not go. */
   leadMissing: string;
-  approve: string;
+  /** The button's words. Given a function, it is told how many items are switched on. */
+  approve: string | ((count: number) => string);
   busyLabel: string;
   doneLead: string;
-  /** Runs once the checks have passed, just before the screen closes. */
-  onApproved: () => void;
+  /** Runs once the checks have passed, just before the screen closes. It is given what was shared. */
+  onApproved: (shared: RequestItem[]) => void;
 };
 
 const STEP = 400;
 
 export function RequestScreen({ title, icon, who, ask, items, foot, lead, leadMissing, approve, busyLabel, doneLead, onApproved }: RequestProps) {
-  const count = items.length;
-  const [on, setOn] = useState(() => items.map(() => true));
-  // -1 before approving; then the index of the item being checked; `count` once every check has passed.
+  const [on, setOn] = useState(() => items.map((item) => !item.off));
+  // The items that were switched on when Approve was pressed, by their place in the list. Each is checked in turn.
+  const [sent, setSent] = useState<number[]>([]);
+  // -1 before approving; then how many of those checks have passed.
   const [step, setStep] = useState(-1);
   const [nudge, setNudge] = useState(0);
   const cancel = useRef<(() => void) | null>(null);
   useEffect(() => () => cancel.current?.(), []);
 
-  const all = on.every(Boolean);
+  const chosen = items.map((_, i) => i).filter((i) => on[i]);
+  // Ready when everything that is needed is on. An optional item may stay off.
+  const all = chosen.length > 0 && items.every((item, i) => item.optional || on[i]);
   const started = step >= 0;
-  const done = step >= count;
+  const count = sent.length;
+  const done = started && step >= count;
 
   const run = () => {
+    const going = chosen;
+    setSent(going);
     setStep(0);
-    const last = 420 + (count - 1) * STEP;
+    const last = 420 + (going.length - 1) * STEP;
     cancel.current = timeline([
-      ...items.map((_, i): [number, () => void] => [
-        420 + i * STEP,
+      ...going.map((_, k): [number, () => void] => [
+        420 + k * STEP,
         () => {
-          setStep(i + 1);
-          if (i + 1 < count) feel('tick', 'light');
+          setStep(k + 1);
+          if (k + 1 < going.length) feel('tick', 'light');
         },
       ]),
       [last + 330, () => feel('success', 'success')],
       [
         last + 1350,
         () => {
-          onApproved();
+          onApproved(going.map((i) => items[i]));
           if (router.canGoBack()) router.back();
           else router.replace('/');
         },
       ],
     ]);
   };
+  const label = typeof approve === 'function' ? approve(chosen.length) : approve;
 
   return (
     <Screen
@@ -76,7 +95,7 @@ export function RequestScreen({ title, icon, who, ask, items, foot, lead, leadMi
       lead={done ? doneLead : started ? 'Each answer comes from the agency that holds the record.' : all ? lead : leadMissing}
       actions={
         <>
-          <Button primary label={done ? 'Approved' : started ? busyLabel : approve} busy={started && !done} disabled={!started && !all} onDisabledPress={() => setNudge((n) => n + 1)} onPress={started ? undefined : run} sound={started ? null : 'send'} />
+          <Button primary label={done ? 'Approved' : started ? busyLabel : label} busy={started && !done} disabled={!started && !all} onDisabledPress={() => setNudge((n) => n + 1)} onPress={started ? undefined : run} sound={started ? null : 'send'} />
           <Button label="Decline" disabled={started} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} sound="back" />
         </>
       }>
@@ -95,9 +114,13 @@ export function RequestScreen({ title, icon, who, ask, items, foot, lead, leadMi
               <Txt style={type(13, 17, 400, C.ink2)}>{item.sub}</Txt>
             </View>
             {started ? (
-              <View style={{ width: 54, alignItems: 'flex-end' }}>
-                <StepMark state={step > i ? 'done' : step === i ? 'busy' : 'idle'} />
-              </View>
+              sent.includes(i) ? (
+                <View style={{ width: 54, alignItems: 'flex-end' }}>
+                  <StepMark state={step > sent.indexOf(i) ? 'done' : step === sent.indexOf(i) ? 'busy' : 'idle'} />
+                </View>
+              ) : (
+                <Txt style={type(13, 17, 600, C.ink2)}>Not shared</Txt>
+              )
             ) : (
               <Toggle label={`Share ${item.title}`} value={on[i]} onChange={(v) => setOn(on.map((x, j) => (j === i ? v : x)))} />
             )}

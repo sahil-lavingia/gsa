@@ -73,7 +73,7 @@ function SegmentLabel({ label, i, pos, selected, onPress }: { label: string; i: 
 }
 
 /** A row of choices where the selection slides from one to the next. */
-export function Segmented({ options, index, onChange }: { options: string[]; index: number; onChange: (i: number) => void }) {
+export function Segmented({ options, index, onChange, label }: { options: string[]; index: number; onChange: (i: number) => void; /** What is being chosen, for a screen reader. */ label?: string }) {
   const [width, setWidth] = useState(0);
   const pos = useSharedValue(index);
   useEffect(() => {
@@ -83,7 +83,7 @@ export function Segmented({ options, index, onChange }: { options: string[]; ind
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value * seg }] }));
   return (
     <Sheet style={{ padding: 4 }}>
-      <View accessibilityRole="radiogroup" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', height: 44 }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={label} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', height: 44 }}>
         {width > 0 ? <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, width: seg, borderRadius: 14, backgroundColor: C.blue }, pill]} /> : null}
         {options.map((label, i) => (
           <SegmentLabel

@@ -7,7 +7,7 @@ import { Button } from '../components/glass';
 import { Screen } from '../components/screen';
 import { Heading, Row, Sheet, Status } from '../components/ui';
 import { CARDS } from '../data';
-import { usePersona } from '../store';
+import { show, usePersona } from '../store';
 
 export default function Veteran() {
   const person = usePersona();
@@ -16,6 +16,10 @@ export default function Veteran() {
   const [photo, setPhoto] = useState(true);
   const [name, setName] = useState(false);
   const shown = ['Status', photo ? 'photo' : null, name ? 'name' : null].filter(Boolean).join(', ');
+  const code = () => {
+    show({ what: 'Veteran status', shown, by: 'VA', photo, facts: [['Veteran status', 'Yes'], ...(name ? [['Name', person.name] as [string, string]] : [])], kept: name ? 'service record' : 'name, service record' });
+    router.push('/present');
+  };
   return (
     <Screen
       title="Veteran status"
@@ -25,7 +29,7 @@ export default function Veteran() {
       lead="Prove it to anyone without handing over a card."
       actions={
         <>
-          <Button primary label="Show a code" onPress={() => router.push({ pathname: '/present', params: { what: 'Veteran status', shown } })} />
+          <Button primary label="Show a code" onPress={code} />
           <Button label={`Let someone act for you at ${person.delegation.agency}`} onPress={() => router.push('/delegates')} />
         </>
       }>

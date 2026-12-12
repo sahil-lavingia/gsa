@@ -7,13 +7,13 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { Extrapolation, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSpring, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, Extrapolation, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CARDS, type CardId } from '../data';
-import { feel, SPRING } from '../feel';
+import type { CardId } from '../data';
+import { feel, SPRING, timeline } from '../feel';
 import { useFrame } from '../frame';
-import { setOrder, usePersona, useWallet } from '../store';
+import { sawCard, setOrder, useCard, usePersona, useWallet } from '../store';
 import { C, type } from '../theme';
 import { Field } from './cards';
 import { Seal, Txt } from './ui';
@@ -61,7 +61,7 @@ type PeekProps = { id: CardId; count: number; step: number; height: number; shar
 const FACE = 82;
 
 function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
-  const card = CARDS[id];
+  const card = useCard(id);
   const holder = usePersona().name;
   const { order, pressed, press, reach } = shared;
   const { width } = useFrame();
@@ -77,6 +77,7 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
   const tuck = useSharedValue(0); // 1 shows only what the card in front leaves uncovered, 0 the whole face
   const edge = useSharedValue(NONE); // the top of that card in front
   const zone = useSharedValue(0); // 1 while held high enough to open
+  const gleam = useSharedValue(0); // a band of light that crosses a card the first time it is seen in the pocket
 
   // What is read outside animated styles, on the JS thread, as a gesture runs.
   const dragging = useRef(false);
@@ -94,6 +95,22 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
     // Runs once: the opening plays when the wallet appears.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A card that has just been added catches the light once it has come up, so the eye finds it among the others.
+  // It waits for the wallet to be in view: the card is added while another screen is on top.
+  const isNew = useWallet().fresh === id;
+  useFocusEffect(
+    useCallback(() => {
+      if (!isNew) return;
+      const landed = 300 + first * 85 + 460;
+      gleam.set(0);
+      gleam.set(withDelay(landed, withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) })));
+      return timeline([
+        [landed + 140, () => feel('tick', 'success')],
+        [landed + 1000, () => sawCard(id)],
+      ]);
+    }, [first, gleam, id, isNew]),
+  );
 
   // When another card is carried past, this one slides to its new slot.
   useAnimatedReaction(
@@ -177,7 +194,7 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
 
       // High above the pocket it will open. Anywhere else it will tuck in at the nearest slot, once it is clearly
       // past the one it is in, and the others move to leave that slot free.
-      const opens = !!card.href && top < -OPEN;
+      const opens = top < -OPEN;
       const now = order.value.indexOf(id);
       let to = now;
       if (opens) to = 0;
@@ -192,7 +209,7 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
     },
     onDeactivate: (e) => {
       const thrown = Number.isFinite(e.velocityY) && e.velocityY < FLICK;
-      if (!e.canceled && card.href && (inZone.current || thrown)) {
+      if (!e.canceled && (inZone.current || thrown)) {
         // It is out of the pocket and about to open. It goes back to where it came from when you return.
         away.current = true;
         zone.set(withSpring(1, SPRING.toggle));
@@ -232,6 +249,7 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
   // Two shadows: a tight one for a card lying on the others, and a wide soft one for a card held above them.
   const near = useAnimatedStyle(() => ({ opacity: 1 - 0.6 * free.value }));
   const far = useAnimatedStyle(() => ({ opacity: Math.min(1, free.value), transform: [{ translateX: -x.value * 0.04 }, { translateY: 4 * free.value + 6 * zone.value }] }));
+  const sheen = useAnimatedStyle(() => ({ opacity: interpolate(gleam.value, [0, 0.12, 0.88, 1], [0, 1, 1, 0]), transform: [{ translateX: -150 + gleam.value * 620 }, { rotate: '20deg' }] }));
   const issuer = useAnimatedStyle(() => ({ opacity: 1 - zone.value }));
   const hint = useAnimatedStyle(() => ({ opacity: zone.value }));
 
@@ -244,7 +262,7 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${card.title}, ${card.issuer}`}
-            accessibilityHint={card.href ? 'Opens this card. Drag to move it.' : 'Drag to move it.'}
+            accessibilityHint="Opens this card. Drag to move it."
             onPressIn={() => {
               dragging.current = false;
               if (front.value) return;
@@ -257,16 +275,15 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
             onPress={() => {
               // The press that ends a drag is not a tap.
               if (dragging.current || front.value) return;
-              if (!card.href) {
-                feel('tap', 'soft');
-                return;
-              }
               feel('cardOut', 'light');
               press.set(withSpring(2.6, { duration: 280, dampingRatio: 1 }));
               onOpen(card.href);
             }}
             style={[styles.body, { backgroundColor: card.bg }]}>
             <LinearGradient colors={['rgba(255,255,255,0.15)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 0.9 }} style={StyleSheet.absoluteFill} />
+            <Animated.View style={[{ position: 'absolute', top: -70, left: 0, width: 90, height: 360, pointerEvents: 'none' }, sheen]}>
+              <LinearGradient colors={ink ? ['rgba(22,46,81,0)', 'rgba(22,46,81,0.10)', 'rgba(22,46,81,0)'] : ['rgba(255,255,255,0)', 'rgba(255,255,255,0.34)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+            </Animated.View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingVertical: Math.min(13, (step - 20) / 2), paddingHorizontal: 18 }}>
               <Txt numberOfLines={1} style={type(15, 20, 600, card.titleColor)}>
                 {card.title}
@@ -277,13 +294,11 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
                     {card.issuer}
                   </Txt>
                 </Animated.View>
-                {card.href ? (
-                  <Animated.View aria-hidden style={[{ position: 'absolute', right: 0, top: 0 }, hint]}>
-                    <Txt numberOfLines={1} style={type(12, 20, 700, card.titleColor)}>
-                      Let go to open
-                    </Txt>
-                  </Animated.View>
-                ) : null}
+                <Animated.View aria-hidden style={[{ position: 'absolute', right: 0, top: 0 }, hint]}>
+                  <Txt numberOfLines={1} style={type(12, 20, 700, card.titleColor)}>
+                    Let go to open
+                  </Txt>
+                </Animated.View>
               </View>
             </View>
             {/* The face. Tucked, the cards in front cover it. It shows as the card comes out. */}
@@ -309,8 +324,9 @@ function PeekCard({ id, count, step, height, shared, onOpen }: PeekProps) {
 }
 
 /**
- * The cards in the wallet's pocket. `ids` is the person's own order and never changes; where each card sits
- * comes from the store, so a card you have moved stays moved.
+ * The cards in the wallet's pocket. `ids` is the set of cards the person holds; where each one sits comes from
+ * the store, so a card you have moved stays moved. Give the stack a key made from `ids`, so that it starts again
+ * when a card is added.
  */
 export function PeekStack({ ids, step }: { ids: CardId[]; step: number }) {
   const saved = useWallet().order;

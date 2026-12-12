@@ -6,7 +6,7 @@ import { Screen } from '../components/screen';
 import { Heading, IconTile, Note, Row, Sheet } from '../components/ui';
 import { PERSONAS, type PersonaId } from '../data';
 import { feel } from '../feel';
-import { replayOpening, setHaptics, setPersona, setSound, useWallet } from '../store';
+import { replayOpening, setHaptics, setPersona, setSound, startOver, useWallet } from '../store';
 
 const PEOPLE = Object.keys(PERSONAS) as PersonaId[];
 
@@ -20,14 +20,23 @@ export default function Account() {
       nav="close"
       lead="A design concept. Nothing you do here is saved or sent."
       actions={
-        <Button
-          label="Replay the opening"
-          icon="replay"
-          onPress={() => {
-            replayOpening();
-            close();
-          }}
-        />
+        <>
+          <Button
+            label="Replay the opening"
+            icon="replay"
+            onPress={() => {
+              replayOpening();
+              close();
+            }}
+          />
+          <Button
+            label="Start this wallet over"
+            onPress={() => {
+              startOver();
+              close();
+            }}
+          />
+        </>
       }>
       <Heading>Viewing as</Heading>
       <Sheet>
@@ -35,7 +44,7 @@ export default function Account() {
           <Row key={id} first={i === 0} minHeight={64} left={<IconTile name="person" />} title={PERSONAS[id].name} sub={PERSONAS[id].about} right={<Radio on={personaId === id} />} onPress={() => setPersona(id)} sound="select" hap="select" />
         ))}
       </Sheet>
-      <Note>These are sample people. Switching starts that person’s wallet fresh.</Note>
+      <Note>These are sample people. Switching starts that person’s wallet fresh, and so does starting over.</Note>
       <Heading>Sound and touch</Heading>
       <Sheet>
         <Row

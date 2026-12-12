@@ -1,7 +1,7 @@
 // The sample people and cards the prototype can show. Every name and record here is made up.
 import { C } from './theme';
 
-export type CardId = 'passport' | 'license' | 'family' | 'veteran' | 'employee' | 'cac';
+export type CardId = 'passport' | 'license' | 'family' | 'veteran' | 'employee' | 'cac' | 'parks';
 
 export type CardDef = {
   title: string;
@@ -9,8 +9,8 @@ export type CardDef = {
   bg: string;
   titleColor: string;
   issuerColor: string;
-  /** Screen that opens when the card is tapped or carried out of the pocket. Cards without one can only be moved. */
-  href?: '/family' | '/veteran' | '/employee' | '/cac';
+  /** Screen that opens when the card is tapped or carried out of the pocket. */
+  href: '/passport' | '/license' | '/family' | '/veteran' | '/employee' | '/cac' | '/parks';
   /** The face of the card, seen when it is out of the pocket: who holds it and a row of details. */
   face: { label: string; fields: [string, string][]; labelColor: string; ink?: boolean };
 };
@@ -22,6 +22,7 @@ export const CARDS: Record<CardId, CardDef> = {
     bg: C.navy,
     titleColor: '#EBD9A7',
     issuerColor: '#B9C4DA',
+    href: '/passport',
     face: { label: 'Held by', fields: [['Issued by', 'State'], ['Type', 'Book'], ['Valid thru', '03 / 2033']], labelColor: '#B9C4DA' },
   },
   license: {
@@ -30,6 +31,7 @@ export const CARDS: Record<CardId, CardDef> = {
     bg: C.silver,
     titleColor: C.ink,
     issuerColor: '#4A5568',
+    href: '/license',
     face: { label: 'Held by', fields: [['Issued by', 'State DMV'], ['Class', 'D'], ['Valid thru', '06 / 2030']], labelColor: '#4A5568', ink: true },
   },
   family: {
@@ -68,9 +70,32 @@ export const CARDS: Record<CardId, CardDef> = {
     href: '/cac',
     face: { label: 'Held by', fields: [['Branch', 'Army'], ['Verified by', 'DoD'], ['Valid thru', '08 / 2028']], labelColor: '#EADFC8' },
   },
+  // A card the wallet finds for you: the Park Service gives veterans and service members a free pass.
+  // What kind it is depends on the person, so the store fills in the row of details.
+  parks: {
+    title: 'National parks pass',
+    issuer: 'National Park Service',
+    bg: C.cardRust,
+    titleColor: '#FFFFFF',
+    issuerColor: '#F2DCCB',
+    href: '/parks',
+    face: { label: 'Held by', fields: [['Kind', 'Military'], ['Admits', 'One car'], ['Valid thru', 'No end']], labelColor: '#F2DCCB' },
+  },
 };
 
-export type LogIcon = 'calc' | 'heart' | 'health' | 'bank' | 'building' | 'person' | 'plane';
+/** Every card there is, in the order they are drawn. A person holds some of them. */
+export const ALL_CARDS: CardId[] = ['passport', 'license', 'family', 'veteran', 'employee', 'cac', 'parks'];
+
+export type LogIcon = 'calc' | 'heart' | 'health' | 'bank' | 'building' | 'person' | 'plane' | 'qr' | 'id' | 'doc';
+
+/** A child on the Family card. Each has a Social Security card; some have a Trump Account to claim or manage. */
+export type Child = { name: string; first: string; age: number; born: string; trump?: 'active' | 'claim' };
+
+/** Something an agency or app is asking this person for. Each has its own screen. */
+export type Ask = { id: 'claim' | 'ktn' | 'rental' | 'trip' | 'tax'; icon: LogIcon; title: string; sub: string; href: '/claim' | '/ktn' | '/rental' | '/trip' | '/tax' };
+
+/** The free parks pass this person can be given, and the fact that earns it. */
+export type Pass = { kind: string; short: string; thru: string; why: string; proof: string; from: string };
 
 export type LogEntry = {
   id: string;
@@ -91,9 +116,17 @@ export type Persona = {
   initials: string;
   /** One line that says who this sample person is. */
   about: string;
+  /** A sample date of birth, for the few screens that show one. */
+  born: string;
   /** Cards tucked in the pocket, back to front. */
   cards: CardId[];
-  summary: string;
+  /** Children already on the Family card, and the sample child that "Add a child" adds. */
+  children: Child[];
+  nextChild: Child;
+  /** Open requests waiting for an answer. */
+  asks: Ask[];
+  /** The pass that "Check for cards" finds. */
+  pass: Pass;
   /**
    * The facts behind the Verified person card. An ID goes out of date: people move and change their names.
    * The wallet keeps what the ID says apart from what is true now, so nobody has to retype an old address to pass a check.
@@ -103,13 +136,16 @@ export type Persona = {
     oldName?: { name: string; where: string };
     idAddress: string;
     currentAddress: string;
+    /** Sample addresses to move to. The prototype offers these instead of asking anyone to type one. */
+    moves: string[];
   };
   delegation: {
     /** Where a delegate would act for this person. An example, not a claim about that agency. */
     agency: string;
     can: string[];
     people: { name: string; relation: string; sub: string; icon: 'spouse' | 'heart' | 'person' }[];
-    actFor: { title: string; sub: string; href?: '/family' }[];
+    /** People this person acts for, besides their own children. */
+    actFor: { title: string; sub: string }[];
   };
   log: LogEntry[];
 };
@@ -121,9 +157,20 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     first: 'Jordan',
     initials: 'JR',
     about: 'Parent, veteran, IRS employee',
+    born: '04/12/1988',
     cards: ['passport', 'license', 'family', 'veteran', 'employee'],
-    summary: '9 cards · 4 held for your children',
-    identity: { idAddress: '12 Sample St, Columbus', currentAddress: '34 Example Ave, Brooklyn' },
+    children: [
+      { name: 'Sam Rivera', first: 'Sam', age: 9, born: '08/30/2017', trump: 'active' },
+      { name: 'Mia Rivera', first: 'Mia', age: 1, born: '05/14/2025', trump: 'claim' },
+    ],
+    nextChild: { name: 'Leo Rivera', first: 'Leo', age: 6, born: '03/09/2020' },
+    asks: [
+      { id: 'claim', icon: 'bank', title: 'Trump Accounts', sub: 'Asks who can manage Mia’s account.', href: '/claim' },
+      { id: 'tax', icon: 'calc', title: 'Tax preparer app', sub: 'Asks for records to file your return.', href: '/tax' },
+      { id: 'rental', icon: 'id', title: 'Car rental app', sub: 'Asks if you may drive.', href: '/rental' },
+    ],
+    pass: { kind: 'Military Lifetime Pass', short: 'Lifetime', thru: 'No end', why: 'Free for life for veterans', proof: 'Veteran status, yes or no', from: 'VA' },
+    identity: { idAddress: '12 Sample St, Columbus', currentAddress: '34 Example Ave, Brooklyn', moves: ['90 Sample Blvd, Queens', '21 Example Ln, Jersey City'] },
     delegation: {
       agency: 'VA',
       can: ['Appointments and messages', 'Prescription refills', 'Claims and benefits', 'Health records'],
@@ -131,13 +178,9 @@ export const PERSONAS: Record<PersonaId, Persona> = {
         { name: 'Alex Rivera', relation: 'Spouse', sub: 'Spouse · on your tax return', icon: 'spouse' },
         { name: 'Morgan Lee', relation: 'Caregiver', sub: 'Caregiver · verified person', icon: 'heart' },
       ],
-      actFor: [
-        { title: 'Sam and Mia Rivera', sub: 'Your children · through Family', href: '/family' },
-        { title: 'Elena Rivera', sub: 'Your mother · Medicare.gov' },
-      ],
+      actFor: [{ title: 'Elena Rivera', sub: 'Your mother · Medicare.gov' }],
     },
     log: [
-      { id: 'tax', icon: 'calc', title: 'Tax preparer app', what: 'AGI, IP PIN, dependents', meta: 'IRS · ends Apr 15, 2027', status: 'Active', active: true },
       { id: 'medicare', icon: 'heart', title: 'Medicare.gov', what: 'Caregiver link to a parent', meta: 'SSA · renews Nov 18, 2027', status: 'Active', active: true },
       { id: 'health', icon: 'health', title: 'HealthCare.gov', what: 'Household income and size', meta: 'IRS · one-time, Dec 2', status: 'Shared', active: false },
       { id: 'lender', icon: 'bank', title: 'Mortgage lender', what: 'Three years of returns', meta: 'IRS · Nov 24', status: 'Declined', active: false },
@@ -150,12 +193,20 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     first: 'Casey',
     initials: 'CM',
     about: 'Army sergeant who flies with a CAC',
+    born: '09/03/1996',
     cards: ['passport', 'license', 'cac'],
-    summary: '4 cards · last checked today',
+    children: [],
+    nextChild: { name: 'Avery Morgan', first: 'Avery', age: 3, born: '07/21/2023' },
+    asks: [
+      { id: 'ktn', icon: 'plane', title: 'Airline app', sub: 'Asks for your traveler number.', href: '/ktn' },
+      { id: 'trip', icon: 'doc', title: 'Airline check-in', sub: 'Asks for your passport details.', href: '/trip' },
+    ],
+    pass: { kind: 'Military Annual Pass', short: 'Annual', thru: '12 / 2027', why: 'Free each year for service members', proof: 'Active duty, yes or no', from: 'DoD' },
     identity: {
       oldName: { name: 'Casey Whitfield', where: 'On your license · changed in 2024' },
       idAddress: '56 Sample Rd, Killeen',
       currentAddress: '78 Example Ct, Fayetteville',
+      moves: ['15 Sample Way, Tacoma', '40 Example Dr, El Paso'],
     },
     delegation: {
       agency: 'TRICARE',
@@ -178,3 +229,14 @@ export const PERSONAS: Record<PersonaId, Persona> = {
 export function stackColors(order: CardId[]) {
   return [...order.map((c) => CARDS[c].bg), C.cardWhite];
 }
+
+/** "Sam, Mia and Leo": first names read as a list. */
+export function listNames(names: string[]) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** "1 child", "3 children". */
+export const childCount = (n: number) => (n === 1 ? '1 child' : `${n} children`);
+
+/** How many cards a parent holds for their children. */
+export const heldFor = (children: Child[]) => children.reduce((n, c) => n + 1 + (c.trump ? 1 : 0), 0);
