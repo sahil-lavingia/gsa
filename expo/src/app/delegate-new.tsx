@@ -51,7 +51,7 @@ export default function DelegateNew() {
         ))}
       </Sheet>
       <Heading>For how long</Heading>
-      <Segmented options={TERMS.map((t) => t.label)} index={term} onChange={setTerm} />
+      <Segmented label="For how long" options={TERMS.map((t) => t.label)} index={term} onChange={setTerm} />
     </Screen>
   );
 }

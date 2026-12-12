@@ -1,39 +1,43 @@
 import { router } from 'expo-router';
 
 import { Screen } from '../../components/screen';
-import { chevron, IconTile, Intro, Row, Sheet } from '../../components/ui';
-import { usePersona, useWallet } from '../../store';
+import { chevron, Heading, IconTile, Intro, Row, Sheet, type IconName } from '../../components/ui';
+import type { CardId } from '../../data';
+import { useAsks, useWallet } from '../../store';
+
+/** Something each card can prove face to face, in the order the rows are listed. */
+const PROVE: { card: CardId; icon: IconName; title: string; sub: string; href: string }[] = [
+  { card: 'license', icon: 'id', title: 'Prove your age', sub: 'Over 21, without your birth date.', href: '/license' },
+  { card: 'passport', icon: 'doc', title: 'Prove you are a citizen', sub: 'Without your passport number.', href: '/passport' },
+  { card: 'veteran', icon: 'qr', title: 'Prove you served', sub: 'Veteran status, yes or no.', href: '/veteran' },
+  { card: 'employee', icon: 'building', title: 'Show your federal ID', sub: 'Prove you work for an agency.', href: '/employee' },
+  { card: 'cac', icon: 'id', title: 'Show your CAC', sub: 'At a checkpoint, or anywhere else.', href: '/cac' },
+  { card: 'parks', icon: 'doc', title: 'Show your parks pass', sub: 'At a park gate.', href: '/parks' },
+];
 
 export default function Share() {
-  const person = usePersona();
-  const { claimed, ktnShared } = useWallet();
-  const jordan = person.id === 'jordan';
-  const open = jordan ? !claimed : !ktnShared;
+  const { order } = useWallet();
+  const asks = useAsks();
+  const prove = PROVE.filter((p) => order.includes(p.card));
   return (
     <Screen title="Share" tabs>
-      <Intro>Prove something in person, let someone act for you, or answer an agency that asks.</Intro>
-      <Sheet mt={16}>
-        {jordan ? (
-          <>
-            <Row first minHeight={72} left={<IconTile name="qr" />} title="Show a code" sub="Veteran status, face to face." right={chevron} onPress={() => router.push('/veteran')} />
-            <Row minHeight={72} left={<IconTile name="building" />} title="Show your federal ID" sub="Prove you work for an agency." right={chevron} onPress={() => router.push('/employee')} />
-          </>
-        ) : (
-          <Row first minHeight={72} left={<IconTile name="id" />} title="Show your CAC" sub="At a checkpoint, or anywhere else." right={chevron} onPress={() => router.push('/cac')} />
-        )}
-        <Row minHeight={72} left={<IconTile name="person" />} title="Let someone act for you" sub="A spouse, a child or a caregiver." right={chevron} onPress={() => router.push('/delegates')} />
-        {open ? (
-          <Row
-            minHeight={72}
-            left={<IconTile name={jordan ? 'bank' : 'plane'} />}
-            title="Answer a request"
-            sub={jordan ? 'Trump Accounts asks about Mia.' : 'An airline asks for your traveler number.'}
-            right={chevron}
-            onPress={() => router.push(jordan ? '/claim' : '/ktn')}
-          />
-        ) : (
-          <Row minHeight={72} left={<IconTile name={jordan ? 'bank' : 'plane'} />} title="No open requests" sub="Agencies and apps that ask will appear here." />
-        )}
+      <Intro>Answer a request, prove something in person, or let someone act for you.</Intro>
+      <Heading>Requests</Heading>
+      <Sheet>
+        {asks.length === 0 ? <Row first minHeight={68} left={<IconTile name="check" />} title="No open requests" sub="Agencies and apps that ask will appear here." /> : null}
+        {asks.map((a, i) => (
+          <Row key={a.id} first={i === 0} minHeight={68} left={<IconTile name={a.icon} />} title={a.title} sub={a.sub} right={chevron} onPress={() => router.push(a.href)} />
+        ))}
+      </Sheet>
+      <Heading>Face to face</Heading>
+      <Sheet>
+        {prove.map((p, i) => (
+          <Row key={p.card} first={i === 0} minHeight={68} left={<IconTile name={p.icon} />} title={p.title} sub={p.sub} right={chevron} onPress={() => router.push(p.href as never)} />
+        ))}
+      </Sheet>
+      <Heading>Other people</Heading>
+      <Sheet>
+        <Row first minHeight={68} left={<IconTile name="person" />} title="Let someone act for you" sub="A spouse, a child or a caregiver." right={chevron} onPress={() => router.push('/delegates')} />
       </Sheet>
     </Screen>
   );

@@ -6,13 +6,14 @@ import { Button } from '../components/glass';
 import { Flash, Leaving, Rise, Tap } from '../components/motion';
 import { Screen } from '../components/screen';
 import { chevron, Heading, IconTile, Intro, Row, Sheet, Status } from '../components/ui';
+import { listNames } from '../data';
 import { feel } from '../feel';
 import { endAccess, usePersona, useWallet } from '../store';
 import { C } from '../theme';
 
 export default function Delegates() {
   const person = usePersona();
-  const { delegates } = useWallet();
+  const { delegates, children } = useWallet();
   const [leaving, setLeaving] = useState<string | null>(null);
   // A delegate added since you last saw this list glows briefly when you come back to it.
   const seen = useRef(new Set(delegates.map((d) => d.id)));
@@ -71,14 +72,11 @@ export default function Delegates() {
       </Sheet>
       <Heading>You act for</Heading>
       <Sheet>
-        {person.delegation.actFor.length === 0 ? <Row first left={<IconTile name="person" />} title="No one yet" sub="People who name you will appear here." /> : null}
-        {person.delegation.actFor.map((a, i) =>
-          a.href ? (
-            <Row key={a.title} first={i === 0} left={<IconTile name="person" />} title={a.title} sub={a.sub} right={chevron} onPress={() => router.push(a.href as never)} />
-          ) : (
-            <Row key={a.title} first={i === 0} left={<IconTile name="person" />} title={a.title} sub={a.sub} right={<Status>Active</Status>} />
-          ),
-        )}
+        {children.length ? <Row first left={<IconTile name="person" />} title={listNames(children.map((c) => c.first))} sub={`Your ${children.length === 1 ? 'child' : 'children'} · Family card`} right={chevron} onPress={() => router.push('/family')} /> : null}
+        {person.delegation.actFor.map((a, i) => (
+          <Row key={a.title} first={i === 0 && !children.length} left={<IconTile name="person" />} title={a.title} sub={a.sub} right={<Status>Active</Status>} />
+        ))}
+        {children.length + person.delegation.actFor.length === 0 ? <Row first left={<IconTile name="person" />} title="No one yet" sub="People who name you will appear here." /> : null}
       </Sheet>
     </Screen>
   );

@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
@@ -9,6 +9,7 @@ import { Button } from '../components/glass';
 import { Screen } from '../components/screen';
 import { Intro, Seal, Sheet, Txt } from '../components/ui';
 import { feel } from '../feel';
+import { useShowing } from '../store';
 import { C, type } from '../theme';
 
 const N = 29;
@@ -45,7 +46,7 @@ function Placeholder({ seed, size = 216 }: { seed: number; size?: number }) {
 }
 
 export default function Present() {
-  const { what = 'Veteran status', shown = 'Status, photo' } = useLocalSearchParams<{ what?: string; shown?: string }>();
+  const { what, shown, all } = useShowing();
   const [seed, setSeed] = useState(20261211);
   const [left, setLeft] = useState(LIFE - 2);
   const life = useSharedValue((LIFE - 2) / LIFE);
@@ -94,7 +95,16 @@ export default function Present() {
   const sheen = useAnimatedStyle(() => ({ opacity: light.value === 0 ? 0 : 1, transform: [{ translateX: -160 + light.value * 640 }, { rotate: '20deg' }] }));
 
   return (
-    <Screen title="Show this code" nav="back" lead="Each showing is logged in Activity." actions={<Button primary label="Done" onPress={() => router.back()} sound="back" />}>
+    <Screen
+      title="Show this code"
+      nav="back"
+      lead="Each showing is logged in Activity."
+      actions={
+        <>
+          <Button primary label="Done" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} sound="back" />
+          <Button label="See what they see" onPress={() => router.push('/check')} />
+        </>
+      }>
       <Intro>Any phone camera can scan it.</Intro>
       <Sheet mt={16} style={{ alignItems: 'center', paddingTop: 20, paddingBottom: 18 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Sample code. It does not scan. Press for a new one." onPress={renew}>
@@ -110,16 +120,13 @@ export default function Present() {
           <Txt style={type(17, 22, 600)}>{what}</Txt>
         </View>
         <Txt style={[type(13.5, 18, 400, C.ink2), { marginTop: 2, fontVariant: ['tabular-nums'] }]}>
-          {shown} only · new code in {Math.floor(Math.max(0, left) / 60)}:{String(Math.max(0, left) % 60).padStart(2, '0')}
+          {shown}
+          {all ? '' : ' only'} · new code in {Math.floor(Math.max(0, left) / 60)}:{String(Math.max(0, left) % 60).padStart(2, '0')}
         </Txt>
         <Animated.View style={[{ position: 'absolute', top: -60, left: 0, width: 70, height: 460, pointerEvents: 'none' }, sheen]}>
           <LinearGradient colors={['rgba(120,170,255,0)', 'rgba(120,170,255,0.16)', 'rgba(120,170,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
         </Animated.View>
       </Sheet>
-      <View style={{ marginHorizontal: 24, marginTop: 16, gap: 6 }}>
-        <Txt style={type(14, 19, 400, '#E4EBF8')}>With the Login.gov app, it opens in the app.</Txt>
-        <Txt style={type(14, 19, 400, '#E4EBF8')}>Without it, it opens on login.gov.</Txt>
-      </View>
     </Screen>
   );
 }

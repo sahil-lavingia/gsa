@@ -7,7 +7,7 @@ import { Button } from '../components/glass';
 import { Screen } from '../components/screen';
 import { Heading, Row, Sheet, Status } from '../components/ui';
 import { CARDS } from '../data';
-import { usePersona, useWallet } from '../store';
+import { show, usePersona, useWallet } from '../store';
 
 /**
  * The Common Access Card, the Defense Department's ID. A physical CAC is accepted as ID at TSA checkpoints,
@@ -20,6 +20,12 @@ export default function Cac() {
   const { ktnShared } = useWallet();
   const [number, setNumber] = useState(false);
   const shown = ['Name', 'photo', 'birth date', number ? 'DoD ID number' : null].filter(Boolean).join(', ');
+  const code = () => {
+    const facts: [string, string][] = [['Name', person.name], ['Date of birth', person.born]];
+    if (number) facts.push(['DoD ID number', '0000000000']);
+    show({ what: 'Common Access Card', shown, by: 'the Department of Defense', photo: true, facts, kept: number ? 'rank, unit' : 'DoD ID number, rank, unit' });
+    router.push('/present');
+  };
   return (
     <Screen
       title="Common Access Card"
@@ -29,7 +35,7 @@ export default function Cac() {
       lead="TSA accepts a CAC as ID today. Whether it would accept this one is up to TSA."
       actions={
         <>
-          <Button primary label="Show at a checkpoint" onPress={() => router.push({ pathname: '/present', params: { what: 'Common Access Card', shown } })} />
+          <Button primary label="Show at a checkpoint" onPress={code} />
           {ktnShared ? <Button label="Traveler number shared" icon="check" disabled /> : <Button label="Share your traveler number" onPress={() => router.push('/ktn')} />}
         </>
       }>

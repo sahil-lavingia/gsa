@@ -89,6 +89,8 @@ type ScreenProps = {
   lead?: string;
   /** Change this number to shake the lead, when a disabled button is pressed. */
   nudge?: number;
+  /** Change this number to scroll to the end of the content, when something has been added there. */
+  reveal?: number;
   /** Buttons that sit inside the denim pocket. */
   actions?: ReactNode;
   /** Replaces the card edges above the pocket. The wallet puts its cards here. */
@@ -108,7 +110,7 @@ function denimAt(at: number, alpha: number) {
   return `rgba(${mix(43, 5)},${mix(65, 12)},${mix(108, 34)},${alpha})`;
 }
 
-export function Screen({ title, nav, backSound, right, tabs, lead, nudge = 0, actions, stack, card, children }: ScreenProps) {
+export function Screen({ title, nav, backSound, right, tabs, lead, nudge = 0, reveal = 0, actions, stack, card, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const frame = useFrame();
   const top = Math.max(insets.top, 10);
@@ -128,6 +130,9 @@ export function Screen({ title, nav, backSound, right, tabs, lead, nudge = 0, ac
   useEffect(() => {
     if (nudge > 0 && short) scroller.current?.scrollToEnd({ animated: true });
   }, [nudge, short]);
+  useEffect(() => {
+    if (reveal > 0) scroller.current?.scrollToEnd({ animated: true });
+  }, [reveal]);
 
   // The small title in the bar: always there on a short screen, otherwise it appears once the large one has scrolled away.
   const small = useAnimatedStyle(() => ({ opacity: short ? 1 : interpolate(y.value, [26, 44], [0, 1], Extrapolation.CLAMP) }));

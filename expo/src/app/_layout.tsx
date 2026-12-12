@@ -51,10 +51,23 @@ export default function Layout() {
               <Stack.Screen name="veteran" options={{ title: 'Veteran status' }} />
               <Stack.Screen name="employee" options={{ title: 'Federal employee' }} />
               <Stack.Screen name="cac" options={{ title: 'Common Access Card' }} />
+              <Stack.Screen name="passport" options={{ title: 'U.S. Passport' }} />
+              <Stack.Screen name="license" options={{ title: 'Driver’s license' }} />
+              <Stack.Screen name="parks" options={{ title: 'National parks pass' }} />
               <Stack.Screen name="present" options={{ title: 'Show this code' }} />
+              <Stack.Screen name="check" options={{ title: 'What they see' }} />
               <Stack.Screen name="delegates" options={{ title: 'Delegates' }} />
               <Stack.Screen name="claim" options={{ title: 'Claim a Trump Account', animation: 'slide_from_bottom' }} />
               <Stack.Screen name="ktn" options={{ title: 'Airline request', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="tax" options={{ title: 'Share request', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="rental" options={{ title: 'Rental request', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="trip" options={{ title: 'Check-in request', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="add" options={{ title: 'Add to your wallet', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="sweep" options={{ title: 'Check for cards' }} />
+              <Stack.Screen name="child" options={{ title: 'About your child' }} />
+              <Stack.Screen name="child-check" options={{ title: 'Records check' }} />
+              <Stack.Screen name="child-done" options={{ title: 'Added to Family', animation: 'fade' }} />
+              <Stack.Screen name="address" options={{ title: 'New address', animation: 'slide_from_bottom' }} />
               <Stack.Screen name="delegate-new" options={{ title: 'Let someone act', animation: 'slide_from_bottom' }} />
               <Stack.Screen name="delegate-done" options={{ title: 'Request sent', animation: 'fade' }} />
               <Stack.Screen name="account" options={{ title: 'Account', animation: 'slide_from_bottom' }} />
@@ -79,7 +92,7 @@ function About() {
       <Text style={{ fontFamily: 'PublicSans_400Regular', fontSize: 16, lineHeight: 24, color: C.soft }}>
         A design concept by Sahil Lavingia that you can click through. It is not an official Login.gov or GSA product, and everything shown is sample data.
       </Text>
-      <Text style={{ fontFamily: 'PublicSans_400Regular', fontSize: 14.5, lineHeight: 21, color: '#93A3C4' }}>You can pick the cards up and move them. The round button at the top right switches the sample person and turns sound off.</Text>
+      <Text style={{ fontFamily: 'PublicSans_400Regular', fontSize: 14.5, lineHeight: 21, color: '#93A3C4' }}>You can pick the cards up, move them and open every one. The round button at the top right switches the sample person, turns sound off and starts the wallet over.</Text>
       <Pressable
         accessibilityRole="link"
         onPress={() => Linking.openURL('https://sahil-lavingia.github.io/gsa/')}

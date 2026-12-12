@@ -108,7 +108,7 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
       <h1>A wallet for Login.gov</h1>
       <p class="lede">One place to hold the facts government already knows about you, and to prove them to anyone you choose.</p>
       <p><a class="try" href="prototype/">Open the prototype</a></p>
-      <p class="hint">It moves and it makes sound, and you can pick the cards up. The round button at its top right turns sound off and switches between two sample people.</p>
+      <p class="hint">It moves and it makes sound. You can pick the cards up, and every one of them opens. The round button at its top right turns sound off and switches between two sample people.</p>
       <p class="note">A design concept by Sahil Lavingia. It is not an official Login.gov or GSA product, website or plan. Every name, record and code shown is a sample.</p>
     </div>
     <figure class="hero-phone"><img src="assets/screens/main.webp" width="780" height="1688" fetchpriority="high" decoding="async" alt="The wallet screen: a Verified person card for Jordan Rivera above five cards tucked into a denim pocket, with a glass tab bar below."></figure>
@@ -137,8 +137,24 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
     <p class="lead">Three screens carry most of the app.</p>
     <div class="shots three">
       <figure class="shot"><img src="assets/screens/main.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Wallet screen with a Verified person card and five tucked cards: passport, driver’s license, Family with two children, Veteran and Federal employee."><figcaption><b>Wallet</b>Your verified identity sits on top. A passport, a license, one Family card and two statuses tuck into the pocket below. In the prototype you can pick one up, move it, or carry it out of the pocket to open it.</figcaption></figure>
-      <figure class="shot"><img src="assets/screens/consent.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Share request screen: a tax preparer app asks for four records, each with its own switch, above Approve and Decline buttons."><figcaption><b>Share request</b>An app asks for named records. You switch each one on or off, see when access ends, then approve or decline.</figcaption></figure>
-      <figure class="shot"><img src="assets/screens/activity.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Activity screen listing two active shares and three past ones, each with who asked, what for and when it ends."><figcaption><b>Activity</b>What you shared, with whom and until when. Ending access starts here.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/consent.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Share request screen: a tax preparer app asks for four records, each with its own switch. Three are on and an optional one is off, above Approve 3 items and Decline buttons."><figcaption><b>Share request</b>An app asks for named records. You switch each one on or off, see when access ends, then approve or decline. Here one record is optional and stays off.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/activity.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Activity screen listing two active shares, each with an End control, and three past ones, with who asked, what for and when it ends."><figcaption><b>Activity</b>What you shared, with whom and until when. End one share or all of them here, and undo it if your thumb slipped.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>One fact, not the whole card</h2>
+    <p class="lead">Most people who ask for your license want one thing from it: that you are old enough, or that you may drive. A plastic card can only show everything. In the wallet a license or a passport answers the question that was asked and keeps the rest.</p>
+    <div class="shots three">
+      <figure class="shot"><img src="assets/screens/license.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Driver’s license screen: a silver license card, a choice of Age, Driving or Whole card, and a list saying a checker will see Over 21 and a photo while the birth date and address stay hidden."><figcaption><b><span class="n">1</span><span>Choose how much to show</span></b>Age, driving, or the whole card. A bar gets a yes to over 21 and a photo to match.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/licensecode.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Show this code screen with a square code labelled Over 21, sharing a yes or no and a photo only."><figcaption><b><span class="n">2</span><span>Show the code</span></b>It renews about every minute, and each showing is logged.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/licensecheck.webp" width="780" height="1688" loading="lazy" decoding="async" alt="What they see screen: a sample credential check that reads Over 21 confirmed, verified by the State DMV, with a photo to match and a note that the birth date, address and license number were not sent."><figcaption><b><span class="n">3</span><span>What the other person sees</span></b>The answer, who stands behind it and a photo to match. It also says what was not sent.</figcaption></figure>
+    </div>
+    <div class="shots two">
+      <figure class="shot"><img src="assets/screens/passport.webp" width="780" height="1688" loading="lazy" decoding="async" alt="U.S. Passport screen: a navy passport card, a choice of Citizenship, Identity or Whole page, and a list saying a checker will see U.S. citizen and a photo while the passport number stays hidden."><figcaption><b>A passport works the same way</b>Citizenship as a yes or no, your identity without the passport number, or the whole photo page for a border.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/trip.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Check-in request screen: an airline app asks for passport number and expiry, name, date of birth and nationality, each with its own switch."><figcaption><b>An airline asks for the details</b>You approve, the State Department answers, and nobody copies numbers off the photo page.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -147,9 +163,10 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
   <div class="wrap">
     <h2>When your ID is out of date</h2>
     <p class="lead">People move and change their names faster than they replace an ID. An identity check that only trusts the card can leave someone typing an old address to get through, because the true one does not match. In the wallet these are separate facts: what the ID says and what is true now, each with its source.</p>
-    <div class="shots two">
+    <div class="shots three">
       <figure class="shot"><img src="assets/screens/person.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Verified person details for Jordan Rivera: a current address in Brooklyn marked Current, and the Columbus address on the driver’s license marked On ID."><figcaption><b>An address for now, an address on the ID</b>The current address is added once and confirmed by mail. A service asks for the one it needs.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/personname.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Verified person details for Casey Morgan: the legal name Casey Morgan marked Current, and Casey Whitfield, still on the license, marked On ID."><figcaption><b>A new name before a new license</b>The legal name matches Social Security. The old one stays linked for anything that still checks the card.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/personpending.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Verified person details for Jordan Rivera with three addresses: the Brooklyn one marked Current, a Queens one marked Pending because its letter has not been confirmed, and the Columbus one marked On ID."><figcaption><b>A move waits for its letter</b>Name the new address and a letter goes there. It becomes current when the letter is confirmed, and the license keeps the old one.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -159,10 +176,10 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
     <h2>A parent adds a child</h2>
     <p class="lead">Children cannot prove who they are with documents, so a verified parent vouches for them. However many children you add, the wallet keeps one Family card.</p>
     <div class="shots four">
-      <figure class="shot"><img src="assets/screens/addrelationship.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Add a relationship screen with four choices; My child is selected."><figcaption><b><span class="n">1</span><span>Choose the relationship</span></b>A child, a spouse, a parent you care for, or someone you represent.</figcaption></figure>
-      <figure class="shot"><img src="assets/screens/childdetails.webp" width="780" height="1688" loading="lazy" decoding="async" alt="About your child screen with name, date of birth and the last four digits of a Social Security number, or a passport tap."><figcaption><b><span class="n">2</span><span>Say who they are</span></b>Their name, birth date and the last four digits of their Social Security number, or a tap of their passport.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/addrelationship.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Add to your wallet screen with four choices: a card from an agency, a child, someone to act for you, and someone you act for."><figcaption><b><span class="n">1</span><span>Choose what to add</span></b>A card an agency holds for you, a child, someone to act for you, or someone you act for.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/childdetails.webp" width="780" height="1688" loading="lazy" decoding="async" alt="About your child screen showing a sample child, Leo Rivera, with a date of birth and a Social Security number shown as four dots."><figcaption><b><span class="n">2</span><span>Say who they are</span></b>Their name, birth date and the last four digits of their Social Security number. The prototype shows a sample child and asks for nothing.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/checking.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Records check screen: Social Security and IRS match, the State Department has no record, and two of three sources agree."><figcaption><b><span class="n">3</span><span>Agencies answer yes or no</span></b>Social Security, IRS and the State Department each say whether their records agree. Two of three is enough.</figcaption></figure>
-      <figure class="shot"><img src="assets/screens/issued.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Mia is in your wallet screen: a red Family card naming Sam and Mia, and Mia’s Social Security card and Trump Account below it."><figcaption><b><span class="n">4</span><span>The child joins Family</span></b>No new card for the child. Their own cards arrive instead, and move to their wallet at 18.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/issued.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Leo is in your wallet screen: a red Family card for Jordan Rivera that now counts three children, with Leo’s Social Security card inside it."><figcaption><b><span class="n">4</span><span>The child joins Family</span></b>No new card for the child. Their own cards arrive instead, and move to their wallet at 18.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -184,9 +201,9 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
     <p class="lead">Some facts are worth proving face to face, like being a veteran. Today that means handing over a card. Here you show a code and keep your phone in your hand.</p>
     <div class="shots four">
       <figure class="shot"><img src="assets/screens/veteran.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Veteran status screen: a green Veteran card and a list of what the other person will see, with photo on and name off."><figcaption><b><span class="n">1</span><span>Pick what they will see</span></b>The status is a yes or no, verified by VA. Your photo goes along so they can match your face. Your name stays off unless they need it.</figcaption></figure>
-      <figure class="shot"><img src="assets/screens/present.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Show this code screen with a square code, and a note that it opens in the Login.gov app or on login.gov."><figcaption><b><span class="n">2</span><span>Show the code</span></b>It works once and renews about every minute. Any phone camera can read it.</figcaption></figure>
-      <figure class="shot"><img src="assets/screens/verifierapp.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Sample credential check inside the other person’s Login.gov app: Veteran status confirmed, verified by the Department of Veterans Affairs."><figcaption><b><span class="n">3</span><span>If they have the Login.gov app</span></b>The result opens in their own app.</figcaption></figure>
-      <figure class="shot light"><img src="assets/screens/verifier.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Sample credential check on login.gov in a browser, with the address bar reading login.gov and the same confirmed result."><figcaption><b><span class="n">3</span><span>If they do not</span></b>The same result opens on login.gov in their browser.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/present.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Show this code screen with a square code labelled Veteran status, sharing status and photo only."><figcaption><b><span class="n">2</span><span>Show the code</span></b>It works once and renews about every minute. Any phone camera can read it.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/verifierapp.webp" width="780" height="1688" loading="lazy" decoding="async" alt="What they see screen, with the app chosen: a sample credential check that reads Veteran status confirmed, verified by VA, with a photo to match."><figcaption><b><span class="n">3</span><span>If they have the Login.gov app</span></b>The result opens in their own app.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/verifier.webp" width="780" height="1688" loading="lazy" decoding="async" alt="What they see screen, with a browser chosen: the same sample result under an address bar that reads login.gov."><figcaption><b><span class="n">3</span><span>If they do not</span></b>The same result opens on login.gov in their browser.</figcaption></figure>
     </div>
     <p class="after">Either way the answer appears inside Login.gov itself: in the app, or at the login.gov address. A screenshot or a look-alike page can do neither, and that is what makes the answer worth trusting.</p>
   </div>
@@ -211,6 +228,18 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
       <figure class="shot"><img src="assets/screens/caseywallet.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Wallet for Casey Morgan with three tucked cards: passport, driver’s license and Common Access Card."><figcaption><b><span class="n">1</span><span>A second sample person</span></b>Casey Morgan, an Army sergeant. The prototype switches between Casey and Jordan.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/cac.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Common Access Card screen: a khaki card for Casey Morgan, Army, and what a checkpoint will see."><figcaption><b><span class="n">2</span><span>Show it at a checkpoint</span></b>Name, photo and date of birth go along, as they do on the card. The DoD ID number stays off unless someone asks.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/ktn.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Airline request screen: an airline app asks for a Known Traveler Number, name and date of birth, each with a switch."><figcaption><b><span class="n">3</span><span>An airline asks for the number</span></b>You approve, DoD answers, and the booking has your Known Traveler Number. The request is logged.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>A card that finds you</h2>
+    <p class="lead">Some cards you should not have to apply for. The National Park Service gives veterans a free lifetime pass and people serving now a free annual one. Another agency already knows which you are. So the wallet asks each agency what it holds in your name, and the pass turns up.</p>
+    <div class="shots three">
+      <figure class="shot"><img src="assets/screens/sweep.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Check for cards screen: five agencies answer that their card is already in the wallet, the National Park Service answers New, and a Military Lifetime Pass is offered, free for life for veterans."><figcaption><b><span class="n">1</span><span>Ask the agencies</span></b>Each one answers for its own records. Most of what comes back is already in the wallet.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/parks.webp" width="780" height="1688" loading="lazy" decoding="async" alt="National parks pass screen: a rust-colored pass for Jordan Rivera, a choice of Valid pass or Whole pass, and a list saying a checker will see that the pass is valid and a photo while how you qualified stays hidden."><figcaption><b><span class="n">2</span><span>The pass arrives</span></b>VA confirms one fact, that you served. At a park gate the pass shows that it is valid, not how you earned it.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/walletpass.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Wallet screen for Jordan Rivera with six tucked cards. The National parks pass is the newest, at the front of the pocket."><figcaption><b><span class="n">3</span><span>It tucks in with the rest</span></b>The new card comes up out of the pocket and catches the light once, so you can find it.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -244,6 +273,9 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
     <h2>What this concept leaves open</h2>
     <ul class="open">
       <li>The codes in these pictures do not scan.</li>
+      <li>The prototype never asks you to type anything personal. Where a real version would, it shows a sample child or a sample address instead.</li>
+      <li>Whether a state DMV or the State Department would put a license or a passport in a wallet like this, and answer one fact at a time, is theirs to decide.</li>
+      <li>The parks pass is an example of one agency issuing a card from a fact another agency holds. The Park Service has not adopted this.</li>
       <li>How often a code renews, how long a check stays valid and how many agencies must agree are placeholders for policy that does not exist.</li>
       <li>Showing a photo assumes Login.gov may keep and display the one from your identity check.</li>
       <li>The ages at which a child’s account changes are illustrative.</li>
