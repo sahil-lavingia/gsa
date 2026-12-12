@@ -39,6 +39,7 @@ h1,h2,p,figure,ul{margin:0}
 .hero h1{font-size:clamp(44px,6.8vw,78px);line-height:1.01;letter-spacing:-.035em;font-weight:800;text-shadow:0 1px 2px rgba(3,10,30,.5)}
 .lede{margin-top:22px;max-width:24em;font-size:clamp(18px,2.1vw,22px);line-height:1.42;color:var(--soft);text-shadow:0 1px 1px rgba(3,10,30,.45)}
 .try{display:inline-flex;align-items:center;height:50px;margin-top:28px;padding:0 26px;border-radius:25px;font-size:17px;font-weight:600;color:#FFFFFF;text-decoration:none;background:linear-gradient(180deg,rgba(31,116,209,.96),rgba(10,88,170,.96));box-shadow:inset 0 1px 1px rgba(255,255,255,.36),0 8px 22px rgba(3,10,30,.30)}
+.hint{margin-top:14px;max-width:27em;font-size:14.5px;line-height:1.5;color:#B9C7E4}
 .try:hover{filter:brightness(1.08)}
 .try:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
 .note{margin-top:22px;max-width:31em;padding:14px 18px;border-radius:16px;font-size:14.5px;line-height:1.5;color:#EAF0FA;background:linear-gradient(180deg,rgba(188,208,250,.24),rgba(150,174,226,.11));box-shadow:inset 0 1px 1px rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.10),0 8px 22px rgba(3,10,30,.26)}
@@ -107,6 +108,7 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
       <h1>A wallet for Login.gov</h1>
       <p class="lede">One place to hold the facts government already knows about you, and to prove them to anyone you choose.</p>
       <p><a class="try" href="prototype/">Open the prototype</a></p>
+      <p class="hint">It moves and it makes sound. The round button at its top right turns sound off and switches between two sample people.</p>
       <p class="note">A design concept by Sahil Lavingia. It is not an official Login.gov or GSA product, website or plan. Every name, record and code shown is a sample.</p>
     </div>
     <figure class="hero-phone"><img src="assets/screens/main.webp" width="780" height="1688" fetchpriority="high" decoding="async" alt="The wallet screen: a Verified person card for Jordan Rivera above five cards tucked into a denim pocket, with a glass tab bar below."></figure>
@@ -137,6 +139,17 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
       <figure class="shot"><img src="assets/screens/main.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Wallet screen with a Verified person card and five tucked cards: passport, driver’s license, Family with two children, Veteran and Federal employee."><figcaption><b>Wallet</b>Your verified identity sits on top. A passport, a license, one Family card and two statuses tuck into the pocket below.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/consent.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Share request screen: a tax preparer app asks for four records, each with its own switch, above Approve and Decline buttons."><figcaption><b>Share request</b>An app asks for named records. You switch each one on or off, see when access ends, then approve or decline.</figcaption></figure>
       <figure class="shot"><img src="assets/screens/activity.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Activity screen listing two active shares and three past ones, each with who asked, what for and when it ends."><figcaption><b>Activity</b>What you shared, with whom and until when. Ending access starts here.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>When your ID is out of date</h2>
+    <p class="lead">People move and change their names faster than they replace an ID. An identity check that only trusts the card can leave someone typing an old address to get through, because the true one does not match. In the wallet these are separate facts: what the ID says and what is true now, each with its source.</p>
+    <div class="shots two">
+      <figure class="shot"><img src="assets/screens/person.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Verified person details for Jordan Rivera: a current address in Brooklyn marked Current, and the Columbus address on the driver’s license marked On ID."><figcaption><b>An address for now, an address on the ID</b>The current address is added once and confirmed by mail. A service asks for the one it needs.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/personname.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Verified person details for Casey Morgan: the legal name Casey Morgan marked Current, and Casey Whitfield, still on the license, marked On ID."><figcaption><b>A new name before a new license</b>The legal name matches Social Security. The old one stays linked for anything that still checks the card.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -192,6 +205,18 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
 
 <section class="sec">
   <div class="wrap">
+    <h2>A CAC at the airport</h2>
+    <p class="lead">The Defense Department’s ID is the Common Access Card. TSA accepts the physical card at its checkpoints, and service members use the DoD ID number printed on its back as their Known Traveler Number for TSA PreCheck. This concept carries both. You show the card at the checkpoint, and an airline asks for the number, so nobody copies it off a card.</p>
+    <div class="shots three">
+      <figure class="shot"><img src="assets/screens/caseywallet.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Wallet for Casey Morgan with three tucked cards: passport, driver’s license and Common Access Card."><figcaption><b><span class="n">1</span><span>A second sample person</span></b>Casey Morgan, an Army sergeant. The prototype switches between Casey and Jordan.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/cac.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Common Access Card screen: a khaki card for Casey Morgan, Army, and what a checkpoint will see."><figcaption><b><span class="n">2</span><span>Show it at a checkpoint</span></b>Name, photo and date of birth go along, as they do on the card. The DoD ID number stays off unless someone asks.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/ktn.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Airline request screen: an airline app asks for a Known Traveler Number, name and date of birth, each with a switch."><figcaption><b><span class="n">3</span><span>An airline asks for the number</span></b>You approve, DoD answers, and the booking has your Known Traveler Number. The request is logged.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
     <h2>Let someone act for you</h2>
     <p class="lead">Plenty of people rely on a spouse, a grown child or a caregiver to deal with an agency. Too often that means sharing a password. Here you name the person, the agency and what they may do, and they sign in as themselves.</p>
     <div class="shots three">
@@ -223,6 +248,8 @@ h2{font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.022em;font-
       <li>Showing a photo assumes Login.gov may keep and display the one from your identity check.</li>
       <li>The ages at which a child’s account changes are illustrative.</li>
       <li>The federal employee card stands beside a PIV or CAC card, not in place of it. Which agencies would issue it is open.</li>
+      <li>Where the up-to-date facts come from is open. A new name could come from Social Security. A current address has no single source, so here you add it and a letter confirms it.</li>
+      <li>TSA accepts the physical CAC today. Whether it would accept one on a phone is TSA’s decision. Defense Department civilians opt in before their number works for PreCheck.</li>
       <li>Delegate access is shown at VA as an example. Which actions an agency lets someone else take is its own policy to set.</li>
       <li>Trump Accounts appear as an example of an agency asking. Treasury has not adopted this, and today the program has its own app and sign-in.</li>
       <li>Whether each agency can answer these questions, and under what authority, is not settled here.</li>
