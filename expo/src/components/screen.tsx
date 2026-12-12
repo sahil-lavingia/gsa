@@ -9,7 +9,7 @@ import Svg, { Path } from 'react-native-svg';
 import { stackColors } from '../data';
 import { feel, SPRING, type Sfx } from '../feel';
 import { useFrame, useShort } from '../frame';
-import { clearToast, usePersona, useWallet, type Toast } from '../store';
+import { clearToast, useWallet, type Toast } from '../store';
 import { C, onDenim, type } from '../theme';
 import { NavButton } from './glass';
 import { Rise, Tap, useShake } from './motion';
@@ -31,7 +31,7 @@ function Stitch() {
 function Edge({ color, i }: { color: string; i: number }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.value = withDelay(120 + i * 45, withSpring(1, SPRING.card));
+    t.set(withDelay(120 + i * 45, withSpring(1, SPRING.card)));
   }, [t, i]);
   const settle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - t.value) * 16 }] }));
   return <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: i * 6, height: 40, backgroundColor: color, borderTopLeftRadius: 14, borderTopRightRadius: 14, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }, settle]} />;
@@ -39,7 +39,7 @@ function Edge({ color, i }: { color: string; i: number }) {
 
 /** The top edges of the person's cards, peeking above the pocket. They settle as each screen opens. */
 function CardEdges() {
-  const colors = stackColors(usePersona());
+  const colors = stackColors(useWallet().order);
   return (
     <View style={{ height: colors.length * 6 + 8, marginHorizontal: 20, overflow: 'hidden' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {colors.map((c, i) => (
@@ -61,7 +61,7 @@ function Lead({ text, nudge, flow }: { text: string; nudge: number; flow?: boole
     if (nudge > 0) shake();
   }, [nudge, shake]);
   useEffect(() => {
-    show.value = withTiming(toast ? 0 : 1, { duration: toast ? 120 : 240 });
+    show.set(withTiming(toast ? 0 : 1, { duration: toast ? 120 : 240 }));
   }, [toast, show]);
   const fade = useAnimatedStyle(() => ({ opacity: show.value }));
   return (
@@ -139,7 +139,8 @@ export function Screen({ title, nav, backSound, right, tabs, lead, nudge = 0, ac
   return (
     <Texture source={DENIM} style={styles.interior}>
       <LinearGradient colors={['rgba(5,12,34,0.42)', 'rgba(5,12,34,0.54)']} style={StyleSheet.absoluteFill} />
-      <View style={{ paddingTop: top, alignItems: 'center' }}>
+      {/* The mark sits above everything on the screen, a carried card included. */}
+      <View style={{ paddingTop: top, alignItems: 'center', zIndex: 20, pointerEvents: 'none' }}>
         <View style={styles.pill}>
           <Txt style={type(11.5, 16, 600, '#FFFFFF')}>Concept, sample data</Txt>
         </View>
@@ -166,13 +167,13 @@ export function Screen({ title, nav, backSound, right, tabs, lead, nudge = 0, ac
           showsVerticalScrollIndicator={false}
           scrollEventThrottle={16}
           onScroll={(e) => {
-            y.value = e.nativeEvent.contentOffset.y;
+            y.set(e.nativeEvent.contentOffset.y);
           }}
           onLayout={(e) => {
-            seen.value = e.nativeEvent.layout.height;
+            seen.set(e.nativeEvent.layout.height);
           }}
           onContentSizeChange={(_, height) => {
-            all.value = height;
+            all.set(height);
           }}>
           {short ? null : (
             <Rise>
@@ -215,16 +216,17 @@ export function Screen({ title, nav, backSound, right, tabs, lead, nudge = 0, ac
 export function ToastHost() {
   const { toast } = useWallet();
   const insets = useSafeAreaInsets();
+  // The message being drawn. It outlives the toast itself by a moment, so it can slide away.
   const [shown, setShown] = useState<Toast | null>(null);
+  if (toast && toast !== shown) setShown(toast);
   const t = useSharedValue(0);
   useEffect(() => {
     if (toast) {
-      setShown(toast);
-      t.value = withSpring(1, SPRING.card);
+      t.set(withSpring(1, SPRING.card));
       const timer = setTimeout(() => clearToast(toast.id), 4500);
       return () => clearTimeout(timer);
     }
-    t.value = withTiming(0, { duration: 180 });
+    t.set(withTiming(0, { duration: 180 }));
     const timer = setTimeout(() => setShown(null), 200);
     return () => clearTimeout(timer);
   }, [toast, t]);

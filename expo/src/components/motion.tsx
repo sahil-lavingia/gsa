@@ -33,10 +33,10 @@ export function Tap({ onPress, onDisabledPress, disabled, sound = 'tap', hap = '
       {...rest}
       accessibilityState={{ ...rest.accessibilityState, disabled: !!disabled }}
       onPressIn={() => {
-        if (!disabled) pressed.value = withSpring(1, SPRING.press);
+        if (!disabled) pressed.set(withSpring(1, SPRING.press));
       }}
       onPressOut={() => {
-        pressed.value = withSpring(0, SPRING.release);
+        pressed.set(withSpring(0, SPRING.release));
       }}
       onPress={() => {
         if (disabled) {
@@ -68,7 +68,7 @@ type RiseProps = {
 export function Rise({ index = 0, delay = 0, from = 14, style, children }: RiseProps) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.value = withDelay(delay + 30 + index * 55, withSpring(1, SPRING.rise));
+    t.set(withDelay(delay + 30 + index * 55, withSpring(1, SPRING.rise)));
   }, [t, delay, index]);
   const settle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, t.value * 1.7)), transform: [{ translateY: (1 - t.value) * from }] }));
   return <Animated.View style={[style, settle]}>{children}</Animated.View>;
@@ -79,7 +79,7 @@ export function useShake() {
   const x = useSharedValue(0);
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const shake = useCallback(() => {
-    x.value = withSequence(withTiming(-7, { duration: 50 }), withTiming(6, { duration: 70 }), withTiming(-4, { duration: 70 }), withTiming(3, { duration: 60 }), withTiming(0, { duration: 60 }));
+    x.set(withSequence(withTiming(-7, { duration: 50 }), withTiming(6, { duration: 70 }), withTiming(-4, { duration: 70 }), withTiming(3, { duration: 60 }), withTiming(0, { duration: 60 })));
   }, [x]);
   return [style, shake] as const;
 }
@@ -88,7 +88,7 @@ export function useShake() {
 export function Pop({ show, style, children }: { show: boolean; style?: StyleProp<ViewStyle>; children: ReactNode }) {
   const t = useSharedValue(show ? 1 : 0);
   useEffect(() => {
-    t.value = show ? withSpring(1, SPRING.pop) : withTiming(0, { duration: 120 });
+    t.set(show ? withSpring(1, SPRING.pop) : withTiming(0, { duration: 120 }));
   }, [t, show]);
   const pop = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, t.value * 2)), transform: [{ scale: 0.4 + 0.6 * t.value }] }));
   return <Animated.View style={[style, pop]}>{children}</Animated.View>;
@@ -98,7 +98,7 @@ export function Pop({ show, style, children }: { show: boolean; style?: StylePro
 export function Flash({ on, color = 'rgba(11,99,168,0.14)' }: { on: boolean; color?: string }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    if (on) t.value = withSequence(withTiming(1, { duration: 160 }), withDelay(500, withTiming(0, { duration: 900 })));
+    if (on) t.set(withSequence(withTiming(1, { duration: 160 }), withDelay(500, withTiming(0, { duration: 900 }))));
   }, [t, on]);
   const wash = useAnimatedStyle(() => ({ opacity: t.value }));
   return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color, pointerEvents: 'none' }, wash]} />;
@@ -108,7 +108,7 @@ export function Flash({ on, color = 'rgba(11,99,168,0.14)' }: { on: boolean; col
 export function PopIn({ delay = 0, children }: { delay?: number; children: ReactNode }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.value = withDelay(delay, withSpring(1, SPRING.pop));
+    t.set(withDelay(delay, withSpring(1, SPRING.pop)));
   }, [t, delay]);
   const pop = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, t.value * 2)), transform: [{ scale: 0.5 + 0.5 * t.value }] }));
   return <Animated.View style={pop}>{children}</Animated.View>;
@@ -121,7 +121,7 @@ export function Leaving({ gone, onGone, children }: { gone: boolean; onGone: () 
   const t = useSharedValue(1);
   useEffect(() => {
     if (!gone) return;
-    t.value = withTiming(0, { duration: 240, easing: Easing.out(Easing.cubic) });
+    t.set(withTiming(0, { duration: 240, easing: Easing.out(Easing.cubic) }));
     const timer = setTimeout(onGone, 250);
     return () => clearTimeout(timer);
     // onGone is left out on purpose: it changes every render and must not restart the fold.
@@ -132,7 +132,7 @@ export function Leaving({ gone, onGone, children }: { gone: boolean; onGone: () 
     <Animated.View
       onLayout={(e) => {
         const h = e.nativeEvent.layout.height;
-        if (!gone && h > 0) natural.value = h;
+        if (!gone && h > 0) natural.set(h);
       }}
       style={[{ overflow: 'hidden' }, fold]}>
       {children}

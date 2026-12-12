@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { FullCard } from '../components/cards';
@@ -6,18 +6,20 @@ import { Toggle } from '../components/controls';
 import { Button } from '../components/glass';
 import { Screen } from '../components/screen';
 import { Heading, Row, Sheet, Status } from '../components/ui';
+import { CARDS } from '../data';
 import { usePersona } from '../store';
-import { C } from '../theme';
 
 export default function Veteran() {
   const person = usePersona();
+  // Carried here out of the pocket, the card is set down from the hand. Tapped, it rises out of the pocket.
+  const { carried } = useLocalSearchParams<{ carried?: string }>();
   const [photo, setPhoto] = useState(true);
   const [name, setName] = useState(false);
   const shown = ['Status', photo ? 'photo' : null, name ? 'name' : null].filter(Boolean).join(', ');
   return (
     <Screen
       title="Veteran status"
-      card={<FullCard bg={C.cardGreen} title="Veteran" label="Held by" value={person.name} labelColor="#D5E6DA" fields={[['Verified by', 'VA'], ['Checked', 'Dec 2026'], ['Shown as', 'Yes or no']]} />}
+      card={<FullCard arrive={carried ? 'drop' : 'rise'} bg={CARDS.veteran.bg} title={CARDS.veteran.title} label={CARDS.veteran.face.label} value={person.name} labelColor={CARDS.veteran.face.labelColor} fields={CARDS.veteran.face.fields} />}
       nav="back"
       backSound="cardIn"
       lead="Prove it to anyone without handing over a card."

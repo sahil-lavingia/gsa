@@ -1,8 +1,8 @@
 """Taps through the web build of the prototype as both sample people and reports anything that went wrong.
 
 It serves ../prototype under /gsa/prototype/ (the address GitHub Pages uses), opens it in a headless browser at
-phone size, walks every flow, and prints the sounds each step started. It exits with an error if the page logged
-a console error or a request failed.
+phone size, drags the cards about, walks every flow, and prints the sounds each step started. It exits with an
+error if the page logged a console error, a request failed, or a card did not end up where it should.
 
     npm run export:web
     pip install playwright && playwright install chromium
@@ -95,8 +95,68 @@ def main():
                     count[0] += 1
                     page.screenshot(path=os.path.join(args.shots, f"{count[0]:02d}-{name.replace(' ', '-')}.png"))
 
+            CARDS = {
+                "passport": "U.S. Passport, Department of State",
+                "license": "Driver’s license, State DMV",
+                "family": "Family, 2 children",
+                "veteran": "Veteran, Department of Veterans Affairs",
+                "employee": "Federal employee, Internal Revenue Service",
+            }
+
+            def box(label):
+                return visible(page.get_by_label(label, exact=False)).bounding_box()
+
+            def order():
+                tops = {name: box(label)["y"] for name, label in CARDS.items()}
+                return [name for name, _ in sorted(tops.items(), key=lambda item: item[1])]
+
+            def drag(label, dx, dy, steps=14):
+                # Press on the strip that shows, move the way a finger would, then let go and wait for it to settle.
+                b = box(label)
+                x, y = b["x"] + 90, b["y"] + 16
+                page.mouse.move(x, y)
+                page.mouse.down()
+                page.wait_for_timeout(120)
+                for i in range(1, steps + 1):
+                    page.mouse.move(x + dx * i / steps, y + dy * i / steps)
+                    page.wait_for_timeout(30)
+                page.wait_for_timeout(250)
+                page.mouse.up()
+                page.wait_for_timeout(1000)
+
+            def expect(what, got, want):
+                if got != want:
+                    errors.append(f"{what}: expected {want}, got {got}")
+
             page.goto(URL)
             see("Verified person"); step("wallet opens", 2200)
+
+            # The cards can be picked up and moved.
+            start = order()
+            drag(CARDS["family"], 12, 100); step("Family carried down")
+            expect("after carrying Family down", order(), ["passport", "license", "veteran", "family", "employee"])
+            drag(CARDS["family"], -8, -60); step("Family carried back")
+            expect("after carrying Family back", order(), start)
+            drag(CARDS["license"], 6, -150); step("a card with no screen carried up")
+            expect("after carrying the license up", order(), ["license", "passport", "family", "veteran", "employee"])
+            expect("the license has no screen to open", page.url.rstrip("/").endswith("/prototype"), True)
+            drag(CARDS["license"], 0, 60); step("and put back")
+            expect("after putting the license back", order(), start)
+            drag(CARDS["veteran"], 16, -330, steps=20); see("They will see"); step("Veteran carried out of the pocket", 600)
+            tap_label("Back"); step("back, and it goes home", 700)
+            expect("after carrying Veteran out and coming back", order(), start)
+
+            # The big card leans under a finger. Leaning it is not a press.
+            c = box("Verified person. Open the details")
+            page.mouse.move(c["x"] + c["width"] * 0.8, c["y"] + c["height"] * 0.3)
+            page.mouse.down()
+            for i in range(1, 9):
+                page.mouse.move(c["x"] + c["width"] * (0.8 - 0.07 * i), c["y"] + c["height"] * (0.3 + 0.05 * i))
+                page.wait_for_timeout(30)
+            page.mouse.up()
+            page.wait_for_timeout(600)
+            expect("leaning the big card does not open it", page.url.rstrip("/").endswith("/prototype"), True)
+            step("big card leaned")
             tap_label("Verified person. Open the details"); see("matches Social Security"); step("verified person", 900)
             tap_label("Back")
             tap_label("Family, 2 children", card=True); see("One card for all your children"); step("family", 900)
@@ -131,7 +191,7 @@ def main():
         server.terminate()
         server.wait(timeout=5)
 
-    print("\nconsole errors:", errors or "none")
+    print("\nerrors:", errors or "none")
     print("failed requests:", failed or "none")
     if errors or failed:
         sys.exit(1)

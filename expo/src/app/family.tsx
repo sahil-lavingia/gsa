@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useRef } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '../components/glass';
@@ -14,8 +14,8 @@ const age = (n: number) => <Txt style={[type(13, 18, 400, C.soft), onDenim]}>Age
 export default function Family() {
   const { claimed } = useWallet();
   // True only if the account was claimed while this screen was open, so the change can announce itself.
-  const before = useRef(claimed);
-  const justClaimed = claimed && !before.current;
+  const [before] = useState(claimed);
+  const justClaimed = claimed && !before;
   return (
     <Screen
       title="Family"

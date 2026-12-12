@@ -52,20 +52,22 @@ export default function Present() {
   const fresh = useSharedValue(1);
   const light = useSharedValue(0);
   const swap = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const remaining = useRef(LIFE - 2);
 
   // The bar is information, not decoration, so it keeps moving for people who have asked for less motion.
   const drain = useCallback(
     (from: number) => {
-      life.value = from;
-      life.value = withTiming(0, { duration: from * LIFE * 1000, easing: Easing.linear, reduceMotion: ReduceMotion.Never });
+      life.set(from);
+      life.set(withTiming(0, { duration: from * LIFE * 1000, easing: Easing.linear, reduceMotion: ReduceMotion.Never }));
     },
     [life],
   );
 
   /** Swaps in a new code: the old one dips out, the new one comes up. */
   const renew = useCallback(() => {
-    fresh.value = withSequence(withTiming(0, { duration: 140 }), withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) }));
+    fresh.set(withSequence(withTiming(0, { duration: 140 }), withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) })));
     swap.current = setTimeout(() => setSeed((s) => s + 7919), 140);
+    remaining.current = LIFE;
     setLeft(LIFE);
     drain(1);
     feel('tick', 'light');
@@ -74,17 +76,18 @@ export default function Present() {
   useEffect(() => {
     drain((LIFE - 2) / LIFE);
     // A band of light crosses the code every few seconds: a live code moves, a screenshot of one cannot.
-    light.value = withRepeat(withSequence(withDelay(2400, withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) })), withTiming(0, { duration: 0 })), -1);
-    const tick = setInterval(() => setLeft((v) => v - 1), 1000);
+    light.set(withRepeat(withSequence(withDelay(2400, withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) })), withTiming(0, { duration: 0 })), -1));
+    // Once a second the count goes down, and at zero the code renews itself.
+    const tick = setInterval(() => {
+      remaining.current -= 1;
+      if (remaining.current <= 0) renew();
+      else setLeft(remaining.current);
+    }, 1000);
     return () => {
       clearInterval(tick);
       if (swap.current) clearTimeout(swap.current);
     };
-  }, [drain, light]);
-
-  useEffect(() => {
-    if (left <= 0) renew();
-  }, [left, renew]);
+  }, [drain, light, renew]);
 
   const code = useAnimatedStyle(() => ({ opacity: 0.2 + 0.8 * fresh.value, transform: [{ scale: 0.96 + 0.04 * fresh.value }] }));
   const bar = useAnimatedStyle(() => ({ width: `${life.value * 100}%` }));

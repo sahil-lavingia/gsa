@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { FullCard } from '../components/cards';
@@ -6,8 +6,8 @@ import { Toggle } from '../components/controls';
 import { Button } from '../components/glass';
 import { Screen } from '../components/screen';
 import { Heading, Row, Sheet, Status } from '../components/ui';
+import { CARDS } from '../data';
 import { usePersona, useWallet } from '../store';
-import { C } from '../theme';
 
 /**
  * The Common Access Card, the Defense Department's ID. A physical CAC is accepted as ID at TSA checkpoints,
@@ -15,13 +15,15 @@ import { C } from '../theme';
  */
 export default function Cac() {
   const person = usePersona();
+  // Carried here out of the pocket, the card is set down from the hand. Tapped, it rises out of the pocket.
+  const { carried } = useLocalSearchParams<{ carried?: string }>();
   const { ktnShared } = useWallet();
   const [number, setNumber] = useState(false);
   const shown = ['Name', 'photo', 'birth date', number ? 'DoD ID number' : null].filter(Boolean).join(', ');
   return (
     <Screen
       title="Common Access Card"
-      card={<FullCard bg={C.cardKhaki} title="Common Access Card" label="Held by" value={person.name} labelColor="#EADFC8" fields={[['Branch', 'Army'], ['Verified by', 'DoD'], ['Valid thru', '08 / 2028']]} />}
+      card={<FullCard arrive={carried ? 'drop' : 'rise'} bg={CARDS.cac.bg} title={CARDS.cac.title} label={CARDS.cac.face.label} value={person.name} labelColor={CARDS.cac.face.labelColor} fields={CARDS.cac.face.fields} />}
       nav="back"
       backSound="cardIn"
       lead="TSA accepts a CAC as ID today. Whether it would accept this one is up to TSA."

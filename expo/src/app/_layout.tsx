@@ -3,6 +3,7 @@ import { SplashScreen, Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Linking, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastHost } from '../components/screen';
@@ -31,6 +32,7 @@ export default function Layout() {
 
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.navy }} />;
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
       <StatusBar style="light" />
       <View style={{ flex: 1, backgroundColor: C.stage, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 64 }}>
@@ -63,6 +65,7 @@ export default function Layout() {
         </View>
       </View>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -76,7 +79,7 @@ function About() {
       <Text style={{ fontFamily: 'PublicSans_400Regular', fontSize: 16, lineHeight: 24, color: C.soft }}>
         A design concept by Sahil Lavingia that you can click through. It is not an official Login.gov or GSA product, and everything shown is sample data.
       </Text>
-      <Text style={{ fontFamily: 'PublicSans_400Regular', fontSize: 14.5, lineHeight: 21, color: '#93A3C4' }}>The round button at the top right switches the sample person and turns sound off.</Text>
+      <Text style={{ fontFamily: 'PublicSans_400Regular', fontSize: 14.5, lineHeight: 21, color: '#93A3C4' }}>You can pick the cards up and move them. The round button at the top right switches the sample person and turns sound off.</Text>
       <Pressable
         accessibilityRole="link"
         onPress={() => Linking.openURL('https://sahil-lavingia.github.io/gsa/')}

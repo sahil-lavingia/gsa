@@ -17,7 +17,7 @@ const ICON: Record<string, IconName> = { index: 'wallet', share: 'share', activi
 function Item({ label, icon, focused, onPress }: { label: string; icon: IconName; focused: boolean; onPress: () => void }) {
   const bounce = useSharedValue(1);
   useEffect(() => {
-    if (focused) bounce.value = withSequence(withTiming(0.84, { duration: 90 }), withSpring(1, SPRING.pop));
+    if (focused) bounce.set(withSequence(withTiming(0.84, { duration: 90 }), withSpring(1, SPRING.pop)));
   }, [bounce, focused]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: bounce.value }] }));
   return (
@@ -34,7 +34,7 @@ export function WalletTabBar({ state, descriptors, emitter, navigateToTab, inset
   const [width, setWidth] = useState(0);
   const pos = useSharedValue(state.index);
   useEffect(() => {
-    pos.value = withSpring(state.index, SPRING.slide);
+    pos.set(withSpring(state.index, SPRING.slide));
   }, [pos, state.index]);
   const seg = width / state.routes.length;
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value * seg }] }));

@@ -9,17 +9,65 @@ export type CardDef = {
   bg: string;
   titleColor: string;
   issuerColor: string;
-  /** Screen that opens when the card is pulled out. Cards without one just lift. */
+  /** Screen that opens when the card is tapped or carried out of the pocket. Cards without one can only be moved. */
   href?: '/family' | '/veteran' | '/employee' | '/cac';
+  /** The face of the card, seen when it is out of the pocket: who holds it and a row of details. */
+  face: { label: string; fields: [string, string][]; labelColor: string; ink?: boolean };
 };
 
 export const CARDS: Record<CardId, CardDef> = {
-  passport: { title: 'U.S. Passport', issuer: 'Department of State', bg: C.navy, titleColor: '#EBD9A7', issuerColor: '#B9C4DA' },
-  license: { title: 'Driver’s license', issuer: 'State DMV', bg: C.silver, titleColor: C.ink, issuerColor: '#4A5568' },
-  family: { title: 'Family', issuer: '2 children', bg: C.cardRed, titleColor: '#FFFFFF', issuerColor: '#F3D4D7', href: '/family' },
-  veteran: { title: 'Veteran', issuer: 'Department of Veterans Affairs', bg: C.cardGreen, titleColor: '#FFFFFF', issuerColor: '#D5E6DA', href: '/veteran' },
-  employee: { title: 'Federal employee', issuer: 'Internal Revenue Service', bg: C.cardTeal, titleColor: '#FFFFFF', issuerColor: '#CFE3E6', href: '/employee' },
-  cac: { title: 'Common Access Card', issuer: 'Department of Defense', bg: C.cardKhaki, titleColor: '#FFFFFF', issuerColor: '#EADFC8', href: '/cac' },
+  passport: {
+    title: 'U.S. Passport',
+    issuer: 'Department of State',
+    bg: C.navy,
+    titleColor: '#EBD9A7',
+    issuerColor: '#B9C4DA',
+    face: { label: 'Held by', fields: [['Issued by', 'State'], ['Type', 'Book'], ['Valid thru', '03 / 2033']], labelColor: '#B9C4DA' },
+  },
+  license: {
+    title: 'Driver’s license',
+    issuer: 'State DMV',
+    bg: C.silver,
+    titleColor: C.ink,
+    issuerColor: '#4A5568',
+    face: { label: 'Held by', fields: [['Issued by', 'State DMV'], ['Class', 'D'], ['Valid thru', '06 / 2030']], labelColor: '#4A5568', ink: true },
+  },
+  family: {
+    title: 'Family',
+    issuer: '2 children',
+    bg: C.cardRed,
+    titleColor: '#FFFFFF',
+    issuerColor: '#F3D4D7',
+    href: '/family',
+    face: { label: 'Parent', fields: [['Children', '2'], ['Records from', 'SSA'], ['Checked', 'Dec 2026']], labelColor: '#F3D4D7' },
+  },
+  veteran: {
+    title: 'Veteran',
+    issuer: 'Department of Veterans Affairs',
+    bg: C.cardGreen,
+    titleColor: '#FFFFFF',
+    issuerColor: '#D5E6DA',
+    href: '/veteran',
+    face: { label: 'Held by', fields: [['Verified by', 'VA'], ['Checked', 'Dec 2026'], ['Shown as', 'Yes or no']], labelColor: '#D5E6DA' },
+  },
+  employee: {
+    title: 'Federal employee',
+    issuer: 'Internal Revenue Service',
+    bg: C.cardTeal,
+    titleColor: '#FFFFFF',
+    issuerColor: '#CFE3E6',
+    href: '/employee',
+    face: { label: 'Held by', fields: [['Agency', 'IRS'], ['Verified by', 'Treasury'], ['Valid thru', '09 / 2029']], labelColor: '#CFE3E6' },
+  },
+  cac: {
+    title: 'Common Access Card',
+    issuer: 'Department of Defense',
+    bg: C.cardKhaki,
+    titleColor: '#FFFFFF',
+    issuerColor: '#EADFC8',
+    href: '/cac',
+    face: { label: 'Held by', fields: [['Branch', 'Army'], ['Verified by', 'DoD'], ['Valid thru', '08 / 2028']], labelColor: '#EADFC8' },
+  },
 };
 
 export type LogIcon = 'calc' | 'heart' | 'health' | 'bank' | 'building' | 'person' | 'plane';
@@ -127,6 +175,6 @@ export const PERSONAS: Record<PersonaId, Persona> = {
 };
 
 /** Colours of the card edges that peek above the pocket on inner screens. */
-export function stackColors(p: Persona) {
-  return [...p.cards.map((c) => CARDS[c].bg), C.cardWhite];
+export function stackColors(order: CardId[]) {
+  return [...order.map((c) => CARDS[c].bg), C.cardWhite];
 }

@@ -34,7 +34,9 @@ export function loadSounds() {
         .catch(() => {});
     });
   }
-  for (const event of ['pointerup', 'touchend', 'click', 'keydown'] as const) {
+  // A mouse button going down counts as well, so the sound of picking a card up is there on the first drag.
+  // A finger going down does not: on a touch screen the output opens when the first touch ends.
+  for (const event of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const) {
     window.addEventListener(event, open, { capture: true, passive: true });
   }
 }

@@ -2,9 +2,10 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FullCard, PeekStack } from '../../components/cards';
+import { FullCard } from '../../components/cards';
 import { Avatar, Button } from '../../components/glass';
 import { Screen } from '../../components/screen';
+import { PeekStack } from '../../components/stack';
 import { Txt } from '../../components/ui';
 import { useFrame } from '../../frame';
 import { usePersona, useWallet } from '../../store';
@@ -38,7 +39,7 @@ export default function Wallet() {
       tabs
       right={<Avatar initials={person.initials} onPress={() => router.push('/account')} />}
       stack={<PeekStack ids={person.cards} step={step} />}
-      card={<FullCard arrive="drop" delay={140} stamp quietStamp compact={compact} onPress={() => router.push('/person')} pressLabel="Verified person. Open the details." bg={C.cardWhite} ink stripe title="Verified person" label="Name" value={person.name} labelColor={C.ink2} fields={[['Assurance', 'IAL2'], ['Issued by', 'GSA'], ['Valid thru', '12 / 2031']]} />}
+      card={<FullCard arrive="drop" delay={140} stamp quietStamp compact={compact} tilt="free" onPress={() => router.push('/person')} pressLabel="Verified person. Open the details." bg={C.cardWhite} ink stripe title="Verified person" label="Name" value={person.name} labelColor={C.ink2} fields={[['Assurance', 'IAL2'], ['Issued by', 'GSA'], ['Valid thru', '12 / 2031']]} />}
       actions={
         <>
           <Button label="Add a credential or relationship" icon="plus" onPress={() => router.push('/delegates')} />

@@ -2,7 +2,7 @@
 // Nothing is saved or sent anywhere.
 import { useSyncExternalStore } from 'react';
 
-import { PERSONAS, type LogEntry, type PersonaId } from './data';
+import { PERSONAS, type CardId, type LogEntry, type PersonaId } from './data';
 
 export type Delegate = {
   id: string;
@@ -17,6 +17,8 @@ export type Toast = { id: number; text: string; action?: { label: string; run: (
 
 type State = {
   personaId: PersonaId;
+  /** The tucked cards, back to front. It starts as the person's own order and changes when a card is moved. */
+  order: CardId[];
   delegates: Delegate[];
   log: LogEntry[];
   /** Jordan: Mia's Trump Account has been claimed. */
@@ -33,6 +35,7 @@ type State = {
 function fresh(personaId: PersonaId, keep?: State): State {
   return {
     personaId,
+    order: PERSONAS[personaId].cards,
     delegates: [],
     log: PERSONAS[personaId].log,
     claimed: false,
@@ -70,6 +73,11 @@ export function usePersona() {
 /** Switches to another sample person. Their wallet starts fresh. */
 export function setPersona(id: PersonaId) {
   if (id !== state.personaId) set(fresh(id, state));
+}
+
+/** Remembers where the tucked cards sit after one has been moved. */
+export function setOrder(order: CardId[]) {
+  if (order.join() !== state.order.join()) set({ ...state, order });
 }
 
 export function replayOpening() {

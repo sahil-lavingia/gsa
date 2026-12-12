@@ -18,7 +18,7 @@ export function Toggle({ value, onChange, label, disabled }: { value: boolean; o
   const on = useSharedValue(value ? 1 : 0);
   const pressed = useSharedValue(0);
   useEffect(() => {
-    on.value = withSpring(value ? 1 : 0, SPRING.toggle);
+    on.set(withSpring(value ? 1 : 0, SPRING.toggle));
   }, [on, value]);
   const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(clamp01(on.value), [0, 1], ['#C9CED8', C.blue]) }));
   const thumb = useAnimatedStyle(() => {
@@ -32,10 +32,10 @@ export function Toggle({ value, onChange, label, disabled }: { value: boolean; o
       accessibilityState={{ checked: value, disabled: !!disabled }}
       hitSlop={8}
       onPressIn={() => {
-        if (!disabled) pressed.value = withSpring(1, SPRING.press);
+        if (!disabled) pressed.set(withSpring(1, SPRING.press));
       }}
       onPressOut={() => {
-        pressed.value = withSpring(0, SPRING.release);
+        pressed.set(withSpring(0, SPRING.release));
       }}
       onPress={() => {
         if (disabled) return;
@@ -77,7 +77,7 @@ export function Segmented({ options, index, onChange }: { options: string[]; ind
   const [width, setWidth] = useState(0);
   const pos = useSharedValue(index);
   useEffect(() => {
-    pos.value = withSpring(index, SPRING.slide);
+    pos.set(withSpring(index, SPRING.slide));
   }, [pos, index]);
   const seg = width / options.length;
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value * seg }] }));

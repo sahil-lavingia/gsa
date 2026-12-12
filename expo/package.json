@@ -21,6 +21,7 @@
     "react": "19.3.0",
     "react-dom": "^19.3.0",
     "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "^4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
@@ -30,6 +31,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -39,7 +42,8 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web --output-dir ../prototype",
     "typecheck": "tsc --noEmit",
-    "sfx": "python3 scripts/make_sfx.py"
+    "sfx": "python3 scripts/make_sfx.py",
+    "lint": "expo lint"
   },
   "private": true
 }
